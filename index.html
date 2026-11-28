@@ -2356,6 +2356,580 @@ render();
 })();
 </script>
 <!-- ================= FIN MODULES SAUVEGARDES + HANDBALL ================= -->
+<!-- ================= MENU : PAGES SUPPLÉMENTAIRES ================= -->
+<style>
+#logoPage{display:none;padding:20px}
+#logoPage.on{display:block}
+.lg-card{border:1px solid #e2e8f0;border-radius:12px;padding:24px;background:#fff;color:#1e293b;max-width:640px}
+.lg-card h2{margin:0 0 6px}
+.lg-prev{display:flex;align-items:center;justify-content:center;width:230px;height:230px;margin:16px auto 20px;border-radius:50%;background:#f1f5f9;overflow:hidden}
+.lg-prev img,.lg-prev svg{width:210px;height:210px;object-fit:contain}
+.lg-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.lg-btn{padding:9px 18px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;cursor:pointer;font:inherit}
+.lg-btn.pri{background:#d71920;border-color:#d71920;color:#fff;font-weight:600}
+.lg-info{color:#64748b;font-size:.88em;text-align:center;margin-top:16px}
+</style>
+
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function texte(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function cliquables(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel || 'aside a, aside button, aside [onclick]')); }
+
+  function boutonLogo() {
+    return cliquables('aside a, aside button, aside label, aside [onclick]').filter(function (el) {
+      return !el.hasAttribute('data-mx') && /changer le logo/i.test(texte(el));
+    })[0] || null;
+  }
+  var ITEMS = [
+    { cle: 'photos', ic: '📷', lib: 'Photos',       ancien: function () { return $('phNav'); } },
+    { cle: 'hand',   ic: '🤾', lib: 'Handball',     ancien: function () { return $('hbHandNav'); } },
+    { cle: 'sauv',   ic: '💾', lib: 'Sauvegardes',  ancien: function () { return $('hbSauvNav'); } },
+    { cle: 'logo',   ic: '🖼️', lib: 'Logo du club', ancien: boutonLogo }
+  ];
+  var actif = null, page = null;
+
+  function anciens() { return ITEMS.map(function (it) { return it.ancien(); }).filter(Boolean); }
+
+  /* ----- Repérer le menu principal grâce à « Mes tournois » ----- */
+  function mesTournois() {
+    return cliquables().filter(function (el) {
+      return !el.hasAttribute('data-mx') && texte(el).replace(/^\W+/, '').toLowerCase() === 'mes tournois';
+    })[0] || null;
+  }
+  function conteneur() { var m = mesTournois(); return m ? m.parentNode : null; }
+  function modele(c, ref) {
+    var L = Array.prototype.filter.call(c.children, function (x) { return x.tagName === ref.tagName && !x.hasAttribute('data-mx'); });
+    return L[L.length - 1] || ref;
+  }
+  function propre(cls) {
+    return String(cls || '').replace(/\b(active|on|current|selected|disabled|dis|off|locked|inactive)\b/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  /* ----- Fabriquer un élément de menu identique aux autres ----- */
+  function fabriquer(it, mod) {
+    var el = mod.cloneNode(true);
+    ['onclick', 'id', 'href', 'data-view', 'disabled', 'aria-current', 'aria-disabled', 'title', 'style'].forEach(function (a) { el.removeAttribute(a); });
+    Array.prototype.forEach.call(el.querySelectorAll('*'), function (x) { x.removeAttribute('onclick'); x.removeAttribute('id'); });
+    el.className = propre(mod.className);
+
+    var nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, ic = false, lab = false;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function (t) {
+      var v = t.nodeValue; if (!v.trim()) return;
+      var p = v.search(/[A-Za-zÀ-ÿ]/);
+      if (p < 0) { t.nodeValue = ic ? '' : v.replace(v.trim(), it.ic); ic = true; return; }
+      if (lab) { t.nodeValue = ''; return; }
+      var avant = v.slice(0, p);
+      if (avant.trim() && !ic) { avant = avant.replace(avant.trim(), it.ic); ic = true; }
+      t.nodeValue = avant + it.lib; lab = true;
+    });
+    if (!lab) el.appendChild(document.createTextNode(' ' + it.lib));
+    if (!ic) {
+      var i0 = el.querySelector('img,svg,i');
+      if (i0) i0.parentNode.replaceChild(document.createTextNode(it.ic), i0);
+      else el.insertBefore(document.createTextNode(it.ic + ' '), el.firstChild);
+    }
+
+    el.setAttribute('data-mx', it.cle);
+    if (el.tagName === 'A') el.setAttribute('href', '#');
+    else if (el.tagName !== 'BUTTON') { el.setAttribute('role', 'button'); el.setAttribute('onclick', 'void 0'); }
+    if (el.tagName === 'BUTTON') el.type = 'button';
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ouvrir(it); });
+    return el;
+  }
+
+  function ouvrir(it) {
+    if (it.cle === 'logo') montrerLogo();
+    else {
+      var a = it.ancien();
+      if (!a) { alert('Module « ' + it.lib + ' » introuvable : vérifiez qu\'il est bien collé dans index.html.'); return; }
+      a.click();
+    }
+    actif = it.cle; marquer();
+  }
+
+  function marquer() {
+    var c = conteneur(); if (!c) return;
+    Array.prototype.forEach.call(c.children, function (x) {
+      var m = x.getAttribute('data-mx');
+      if (m) x.classList.toggle('active', m === actif);
+      else if (actif) x.classList.remove('active');
+    });
+  }
+  function enleverActif() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mx]'), function (x) { x.classList.remove('active'); });
+  }
+
+  /* ----- Page « Logo du club » ----- */
+  function apercu() {
+    var z = $('lgPrev'); if (!z) return;
+    var src = cliquables('aside img, aside svg').filter(function (x) { return !x.closest('[data-mx]'); })[0];
+    z.innerHTML = '';
+    if (src) {
+      var c = src.cloneNode(true);
+      ['id', 'width', 'height', 'style', 'class'].forEach(function (a) { c.removeAttribute(a); });
+      z.appendChild(c);
+    } else z.textContent = 'Aucun aperçu';
+  }
+  function montrerLogo() {
+    var view = $('view'); if (!view) return;
+    if (!page) {
+      page = document.createElement('section'); page.id = 'logoPage';
+      view.parentNode.insertBefore(page, view.nextSibling);
+      page.innerHTML = '<div class="lg-card"><h2>🖼️ Logo du club</h2>' +
+        '<p>Ce logo apparaît dans le menu, en haut des pages et sur les impressions.</p>' +
+        '<div class="lg-prev" id="lgPrev"></div>' +
+        '<div class="lg-btns"><button type="button" class="lg-btn pri" id="lgChg">Changer le logo…</button></div>' +
+        '<p class="lg-info">Conseil : image carrée (PNG ou JPG), au moins 400 × 400 pixels, idéalement sur fond transparent.</p></div>';
+      $('lgChg').onclick = function () {
+        var b = boutonLogo();
+        if (!b) { alert('Le bouton « Changer le logo » d\'origine est introuvable.'); return; }
+        b.click();
+        [500, 1500, 4000].forEach(function (t) { setTimeout(apercu, t); });
+      };
+    }
+    if (window.hbcPhotos) window.hbcPhotos.fermer();
+    view.style.display = 'none';
+    page.classList.add('on');
+    apercu(); window.scrollTo(0, 0);
+  }
+  function cacherLogo() {
+    if (!page || !page.classList.contains('on')) return;
+    page.classList.remove('on');
+    var view = $('view'); if (view) view.style.display = '';
+  }
+  window.addEventListener('focus', function () { if (page && page.classList.contains('on')) setTimeout(apercu, 300); });
+
+  /* ----- Installation dans le menu ----- */
+  function installer() {
+    var ref = mesTournois(), c = ref ? ref.parentNode : null;
+    if (!c) return false;
+    var mod = modele(c, ref), prec = mod;
+    ITEMS.forEach(function (it) {
+      var el = c.querySelector('[data-mx="' + it.cle + '"]') || fabriquer(it, mod);
+      if (prec.nextSibling !== el) c.insertBefore(el, prec.nextSibling);
+      prec = el;
+      var a = it.ancien();
+      if (a && a.style.display !== 'none') a.style.display = 'none';
+    });
+    var a0 = boutonLogo() || $('phNav');
+    if (a0 && a0.parentNode && a0.parentNode !== c) {
+      var rang = a0.parentNode;
+      var visible = Array.prototype.some.call(rang.children, function (x) { return getComputedStyle(x).display !== 'none'; });
+      if (!visible && rang.style.display !== 'none') rang.style.display = 'none';
+    }
+    marquer();
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('aside a, aside button, aside [onclick]');
+    if (!a || anciens().indexOf(a) >= 0) return;
+    var m = a.getAttribute('data-mx');
+    if (m !== 'logo') cacherLogo();
+    if (!m) { actif = null; enleverActif(); }
+  }, true);
+
+  if (typeof window.go === 'function') {
+    var go0 = window.go;
+    window.go = function () { cacherLogo(); actif = null; enleverActif(); return go0.apply(this, arguments); };
+  }
+
+  installer();
+  setTimeout(installer, 300);
+  var aside = document.querySelector('aside'), tmr = null;
+  if (aside && window.MutationObserver) new MutationObserver(function () {
+    if (tmr) return;
+    tmr = setTimeout(function () { tmr = null; installer(); }, 50);
+  }).observe(aside, { childList: true, subtree: true });
+})();
+</script>
+<!-- ================= FIN MENU ================= -->
+<!-- ================= TOURS AU LIEU DE JOURNÉES ================= -->
+<script>
+(function () {
+  'use strict';
+  var R = [
+    [/Par journée/g, 'Par tour'],
+    [/une journée/g, 'un tour'], [/Une journée/g, 'Un tour'],
+    [/la journée/g, 'le tour'], [/La journée/g, 'Le tour'],
+    [/cette journée/g, 'ce tour'], [/Cette journée/g, 'Ce tour'],
+    [/de journée/g, 'de tour'], [/chaque journée/g, 'chaque tour'],
+    [/Journées/g, 'Tours'], [/journées/g, 'tours'],
+    [/Journée/g, 'Tour'], [/journée/g, 'tour'],
+    [/JOURNÉE/g, 'TOUR'], [/JOURNEE/g, 'TOUR']
+  ];
+  var IGNORE = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1 };
+  function corriger(t) {
+    var v = t.nodeValue;
+    if (!v || !/journ/i.test(v)) return;
+    var p = t.parentNode;
+    if (!p || IGNORE[p.nodeName] || p.isContentEditable) return;
+    var n = v;
+    R.forEach(function (r) { n = n.replace(r[0], r[1]); });
+    if (n !== v) t.nodeValue = n;
+  }
+  function parcourir(racine) {
+    if (!racine) return;
+    if (racine.nodeType === 3) { corriger(racine); return; }
+    if (racine.nodeType !== 1 || IGNORE[racine.nodeName]) return;
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null), t;
+    while ((t = w.nextNode())) corriger(t);
+    if (racine.title && /journ/i.test(racine.title)) {
+      var ti = racine.title; R.forEach(function (r) { ti = ti.replace(r[0], r[1]); }); racine.title = ti;
+    }
+  }
+  parcourir(document.body);
+  if (document.title) { var dt = document.title; R.forEach(function (r) { dt = dt.replace(r[0], r[1]); }); document.title = dt; }
+  new MutationObserver(function (L) {
+    L.forEach(function (m) {
+      if (m.type === 'characterData') corriger(m.target);
+      else Array.prototype.forEach.call(m.addedNodes, parcourir);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<!-- ================= FIN TOURS ================= -->
+<!-- ===================== MODULE 5 : Lancement par horaire ===================== -->
+<script>
+(function(){
+  /* Réglage : true = le Programme affiche « Tour 1 · 1/2 » au lieu de « Créneau n » */
+  var RENOMMER_CRENEAUX = true;
+
+  var CUR_T = null, MODE = null, SEL = new Set(), KO = [];
+  var _replan = null, _launchList = null, _launchKey = null, _matchCard = null;
+  var _waveName = (typeof waveName==='function') ? waveName : null;
+  var VIA_KEY = false, PEND = false, NOTE_AT = 0, NOTE_TO = null;
+
+  /* ---------- Outils ---------- */
+  function isT(o){ return !!(o && typeof o==='object' && !Array.isArray(o) && o.s && typeof o.s==='object'); }
+  function cap(o){ if (isT(o)) CUR_T = o; }
+  function getMs(t){
+    if (!t || typeof t!=='object') return [];
+    if (Array.isArray(t.matches)) return t.matches;
+    for (var k in t){
+      var v = t[k];
+      if (Array.isArray(v) && v.length && v[0] && typeof v[0]==='object' && ('status' in v[0]) && ('no' in v[0])) return v;
+    }
+    return [];
+  }
+  function ready(m){
+    try { return !!isReady(m); }
+    catch(e){ return !!(m && m.status==='todo' && m.home && m.away); }
+  }
+  function mid(m){ return String(m.id!=null ? m.id : 'n'+m.no).replace(/[^A-Za-z0-9_-]/g,''); }
+  function hm(s){ var p = String(s||'').split(':'); return p.length<2 ? String(s||'') : ('0'+p[0]).slice(-2)+':'+('0'+p[1]).slice(-2); }
+  function tk(m){ return (m.date||'')+' '+hm(m.time); }
+  function cmpM(a,b){ var x = tk(a), y = tk(b); return x<y ? -1 : x>y ? 1 : ((+a.no||0)-(+b.no||0)); }
+  function esc(s){ return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;'); }
+  function isSlot(t){
+    var s = (t && t.s) || {}, vals = Object.keys(s).map(function(k){ return s[k]; });
+    if (vals.indexOf('slot')>=0) return true;
+    if (vals.indexOf('day')>=0) return false;
+    try { return /cr[ée]neau/i.test(String(_waveName ? _waveName(t,0) : '')); } catch(e){ return false; }
+  }
+  function nbCourts(t, ms){
+    var s = t.s || {};
+    for (var k in s){
+      if (/^(nb|n)?(courts?|terrains?)$/i.test(k)){
+        var v = s[k];
+        if (typeof v==='number' || (typeof v==='string' && /^[0-9]+$/.test(v))){ v = +v; if (v>=1 && v<=99) return v; }
+      }
+    }
+    var mx = 0;
+    ms.forEach(function(m){ if (!m.manualCourt){ var c = parseInt(m.court,10); if (c>mx) mx = c; } });
+    return Math.max(1, mx);
+  }
+  function sameT(t, arr){
+    var ms = getMs(t), a = arr[0];
+    if (!ms.length || !a) return false;
+    if (ms.indexOf(a)>=0) return true;
+    try { return ms.some(function(m){ return m.no===a.no && JSON.stringify([m.home,m.away])===JSON.stringify([a.home,a.away]); }); }
+    catch(e){ return false; }
+  }
+  function groupsOf(t, k){
+    var out = [], idx = Object.create(null);
+    getMs(t).filter(function(m){ return ready(m) && String(rKey(t,m))===String(k); }).sort(cmpM).forEach(function(m){
+      var x = tk(m);
+      if (!(x in idx)){ idx[x] = out.length; out.push({ tk:x, label:(m.time ? hm(m.time) : 'créneau '+((+m.wave||0)+1)), ms:[] }); }
+      out[idx[x]].ms.push(m);
+    });
+    return out;
+  }
+  function note(txt){
+    var b = document.getElementById('hbc5-note');
+    if (!b){
+      b = document.createElement('div'); b.id = 'hbc5-note'; b.title = 'Cliquer pour fermer';
+      b.onclick = function(){ b.style.display = 'none'; };
+      document.body.appendChild(b);
+    }
+    var ajout = b.style.display==='block' && (Date.now()-NOTE_AT)<1500;
+    b.innerHTML = (ajout ? b.innerHTML+'<br>' : '') + esc(txt);
+    NOTE_AT = Date.now(); b.style.display = 'block';
+    clearTimeout(NOTE_TO); NOTE_TO = setTimeout(function(){ b.style.display = 'none'; }, 8000);
+  }
+
+  /* ---------- 1. Programme : chaque tour a ses propres créneaux ---------- */
+  function regroup(t){
+    var ms = getMs(t).filter(function(m){ return m && m.status!=='bye' && m.wave!=null && m.wave!=='' && !isNaN(+m.wave); });
+    if (!ms.length) return;
+    var C = nbCourts(t, ms), first = Object.create(null), cle = new Map();
+    ms.forEach(function(m){
+      var k = String(rKey(t,m)), n = +m.no||0;
+      cle.set(m, k);
+      if (!(k in first) || n<first[k]) first[k] = n;
+    });
+    ms.sort(function(a,b){ var ka = cle.get(a), kb = cle.get(b); return (first[ka]-first[kb]) || ((+a.no||0)-(+b.no||0)); });
+    var w = -1, last = null, n = C;
+    ms.forEach(function(m){
+      var k = cle.get(m);
+      if (k!==last || n>=C){ w++; n = 0; last = k; }
+      m.wave = w;
+      if (!m.manualCourt) m.court = String(n+1);
+      n++;
+    });
+    if (typeof retime==='function') retime(t);
+    else if (typeof waveTime==='function') ms.forEach(function(m){ if (!m.manualTime) m.time = waveTime(t, m.wave); });
+  }
+  if (typeof replan==='function'){
+    _replan = replan;
+    try {
+      replan = function(t){
+        cap(t);
+        var r = _replan.apply(this, arguments);
+        try { if (isT(t) && isSlot(t)) regroup(t); } catch(e){ console.error('[HBC5] replan', e); }
+        return r;
+      };
+    } catch(e){ KO.push('replan'); }
+  } else KO.push('replan');
+
+  /* ---------- 2. Lancement : même horaire + terrain libre ---------- */
+  if (typeof launchList==='function'){
+    _launchList = launchList;
+    try {
+      launchList = function(list){
+        var args = Array.prototype.slice.call(arguments);
+        var arr = Array.prototype.slice.call(list || []);
+        var mode = MODE, refus = [], rd = arr.filter(ready);
+        if (!rd.length) return _launchList.apply(this, args);
+        if (mode && mode.sel) rd = rd.filter(function(m){ return mode.sel[mid(m)]; });
+        if (mode && mode.tk!=null) rd = rd.filter(function(m){ return tk(m)===mode.tk; });
+        if (rd.length){
+          rd.sort(cmpM);
+          var t0 = tk(rd[0]);
+          rd = rd.filter(function(m){
+            if (tk(m)===t0) return true;
+            if (!(mode && mode.first)) refus.push('#'+m.no+' est prévu à '+(m.time||'?')+' (pas la même heure)');
+            return false;
+          });
+        }
+        var occ = Object.create(null);
+        (sameT(CUR_T, arr) ? getMs(CUR_T) : []).concat(arr).forEach(function(m){
+          if (m && m.status==='live' && m.court!=null && m.court!=='' && !occ[String(m.court)]) occ[String(m.court)] = m;
+        });
+        var ok = [];
+        rd.forEach(function(m){
+          var c = (m.court==null) ? '' : String(m.court);
+          if (c && occ[c] && occ[c]!==m){ refus.push('#'+m.no+' : Terrain '+c+' occupé par #'+occ[c].no); return; }
+          if (c) occ[c] = m;
+          ok.push(m);
+        });
+        if (refus.length) note('⛔ Non lancé — '+refus.join(' · '));
+        if (!ok.length){ if (!refus.length) note('Aucun match à lancer.'); return; }
+        args[0] = ok;
+        return _launchList.apply(this, args);
+      };
+    } catch(e){ KO.push('launchList'); }
+  } else KO.push('launchList');
+
+  /* ---------- 3. Bouton « Lancer le tour » : un horaire à la fois ---------- */
+  function run(mode, i){
+    if (VIA_KEY){
+      MODE = mode;
+      try { return _launchKey(i); } finally { MODE = null; }
+    }
+    var t = CUR_T;
+    if (!t || typeof roundKeys!=='function') return _launchKey(i);
+    var k = roundKeys(t)[i];
+    var list = getMs(t).filter(function(m){ return ready(m) && String(rKey(t,m))===String(k); });
+    MODE = mode;
+    try { return launchList(list, k); } finally { MODE = null; }
+  }
+  if (typeof launchKey==='function'){
+    _launchKey = launchKey;
+    VIA_KEY = String(_launchKey).indexOf('launchList')>=0;
+    try {
+      launchKey = function(i, fin){
+        if (fin || MODE) return _launchKey.apply(this, arguments);
+        return run({ first:true }, i);
+      };
+    } catch(e){ KO.push('launchKey'); }
+  } else KO.push('launchKey');
+
+  /* ---------- 4. Cases « Choisir » sur les matchs prêts ---------- */
+  if (typeof matchCard==='function'){
+    _matchCard = matchCard;
+    try {
+      matchCard = function(t, m){
+        cap(t);
+        var h = _matchCard.apply(this, arguments);
+        try {
+          if (typeof h!=='string' || !m || !ready(m)) return h;
+          var id = mid(m), p = h.indexOf('class="acts');
+          p = (p>=0) ? h.indexOf('>', p) : h.indexOf('>');
+          if (p<0) return h;
+          var box = `<label class="hbc5-sel" onclick="event.stopPropagation()" title="Cocher pour lancer avec d'autres matchs du même horaire"><input type="checkbox" data-hbc5id="${id}" ${SEL.has(id) ? 'checked' : ''} onchange="HBC5.tog('${id}',this.checked)"> Choisir</label>`;
+          return h.slice(0, p+1) + box + h.slice(p+1);
+        } catch(e){ return h; }
+      };
+    } catch(e){ KO.push('matchCard'); }
+  } else KO.push('matchCard');
+
+  /* ---------- 5. Programme : « Tour 1 · 1/2 » au lieu de « Créneau n » ---------- */
+  if (_waveName){
+    try {
+      waveName = function(t, w){
+        cap(t);
+        var o = _waveName.apply(this, arguments);
+        if (!RENOMMER_CRENEAUX) return o;
+        try {
+          if (!isT(t) || !isSlot(t)) return o;
+          var ms = getMs(t).filter(function(m){ return m.status!=='bye' && m.wave!=null && m.wave!==''; });
+          var f = null;
+          for (var j=0; j<ms.length; j++){ if (+ms[j].wave===+w){ f = ms[j]; break; } }
+          if (!f) return o;
+          var k = String(rKey(t,f)), vs = [];
+          ms.forEach(function(m){ var x = +m.wave; if (String(rKey(t,m))===k && vs.indexOf(x)<0) vs.push(x); });
+          vs.sort(function(a,b){ return a-b; });
+          return vs.length>1 ? k+' · '+(vs.indexOf(+w)+1)+'/'+vs.length : k;
+        } catch(e){ return o; }
+      };
+    } catch(e){ KO.push('waveName'); }
+  }
+
+  /* ---------- Repérage du tournoi affiché ---------- */
+  ['vMatches','vDashboard','vSchedule','roundKeys','waveTime','retime'].forEach(function(n){
+    var f = window[n];
+    if (typeof f!=='function') return;
+    window[n] = function(){ cap(arguments[0]); return f.apply(this, arguments); };
+  });
+
+  /* ---------- Affichage : boutons par horaire + barre de sélection ---------- */
+  function syncSel(){
+    document.querySelectorAll('input[data-hbc5id]').forEach(function(cb){
+      var on = SEL.has(cb.getAttribute('data-hbc5id'));
+      cb.checked = on;
+      var card = cb.closest('.hbc5-sel'); card = card && card.parentElement;
+      if (card && card.classList.contains('acts')) card = card.parentElement;
+      if (card){ card.style.outline = on ? '3px solid #2563eb' : ''; card.style.outlineOffset = on ? '2px' : ''; }
+    });
+    var b = document.getElementById('hbc5-bar');
+    if (!b){ b = document.createElement('div'); b.id = 'hbc5-bar'; document.body.appendChild(b); }
+    var n = SEL.size;
+    var html = n ? '✅ <b>'+n+'</b> '+(n>1 ? 'matchs sélectionnés' : 'match sélectionné')
+      + ' <button type="button" class="hbc5-go" onclick="HBC5.launchSel()">▶ Lancer la sélection</button>'
+      + ' <button type="button" class="hbc5-x" onclick="HBC5.clear()" title="Tout décocher">✖</button>' : '';
+    if (b._h!==html){ b._h = html; b.innerHTML = html; }
+    b.style.display = n ? 'flex' : 'none';
+  }
+  function decorate(){
+    var t = CUR_T;
+    if (t){
+      var dispo = Object.create(null);
+      getMs(t).forEach(function(m){ if (ready(m)) dispo[mid(m)] = 1; });
+      Array.from(SEL).forEach(function(id){ if (!dispo[id]) SEL.delete(id); });
+    }
+    if (t && typeof roundKeys==='function' && typeof rKey==='function'){
+      var keys = roundKeys(t);
+      document.querySelectorAll('[onclick*="launchKey("]').forEach(function(b){
+        if (b.getAttribute('data-hbc5')) return;
+        var mm = (b.getAttribute('onclick')||'').match(/launchKey[(]([0-9]+)[)]/);
+        if (!mm) return;
+        b.setAttribute('data-hbc5', '1');
+        var i = +mm[1], k = keys[i];
+        if (k==null) return;
+        var gs = groupsOf(t, k);
+        if (!gs.length) return;
+        if (b.closest('.dayhead')){
+          gs.forEach(function(g){
+            var nb = document.createElement('button');
+            nb.type = 'button';
+            nb.className = b.className;
+            nb.setAttribute('data-hbc5', '1');
+            nb.setAttribute('onclick', `event.stopPropagation();HBC5.lt(${i},'${g.tk}')`);
+            nb.title = g.ms.map(function(m){ return '#'+m.no+' · Terrain '+(m.court||'?'); }).join(' | ');
+            nb.textContent = '▶ Lancer '+g.label+' ('+g.ms.length+')';
+            b.parentNode.insertBefore(nb, b);
+          });
+          b.style.display = 'none';
+        } else {
+          var g = gs[0], n = g.ms.length;
+          b.textContent = '▶ Lancer '+k+' · '+g.label+' ('+n+' match'+(n>1 ? 's' : '')+')';
+        }
+      });
+    }
+    syncSel();
+  }
+  function later(){
+    if (PEND) return;
+    PEND = true;
+    setTimeout(function(){ PEND = false; try { decorate(); } catch(e){ console.error('[HBC5] affichage', e); } }, 0);
+  }
+  var accroche = 0;
+  ['render','renderView'].forEach(function(n){
+    var f = window[n];
+    if (typeof f!=='function') return;
+    accroche++;
+    window[n] = function(){ var r = f.apply(this, arguments); later(); return r; };
+  });
+  if (!accroche) new MutationObserver(later).observe(document.body, { childList:true, subtree:true });
+
+  /* ---------- Fonctions appelées par les boutons ---------- */
+  window.HBC5 = {
+    tog: function(id, on){ if (on) SEL.add(id); else SEL.delete(id); syncSel(); },
+    clear: function(){ SEL.clear(); syncSel(); },
+    lt: function(i, x){ run({ tk:x }, i); },
+    launchSel: function(){
+      var t = CUR_T;
+      if (!t || typeof roundKeys!=='function' || typeof rKey!=='function'){ note('Sélection impossible : rechargez la page.'); return; }
+      var ms = getMs(t).filter(function(m){ return SEL.has(mid(m)) && ready(m); }).sort(cmpM);
+      if (!ms.length){ SEL.clear(); syncSel(); return; }
+      var k0 = String(rKey(t, ms[0])), i = roundKeys(t).map(String).indexOf(k0), ids = Object.create(null), autres = [];
+      ms.forEach(function(m){ if (String(rKey(t,m))===k0) ids[mid(m)] = 1; else autres.push('#'+m.no); });
+      if (i<0){ note('Tour introuvable pour cette sélection.'); return; }
+      run({ sel:ids }, i);
+      if (autres.length) note('⏸️ '+autres.join(', ')+' : autre tour, à lancer séparément.');
+    }
+  };
+
+  /* ---------- Style ---------- */
+  var st = document.createElement('style');
+  st.textContent = [
+    '.hbc5-sel{display:inline-flex;align-items:center;gap:6px;margin:2px 6px 2px 0;padding:4px 10px;border-radius:999px;border:1px solid rgba(37,99,235,.45);background:rgba(37,99,235,.10);font-size:12px;font-weight:600;line-height:1;cursor:pointer;user-select:none;vertical-align:middle}',
+    '.hbc5-sel input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:#2563eb}',
+    '#hbc5-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99998;display:none;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:#1e3a8a;color:#fff;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35)}',
+    '#hbc5-bar button{border:0;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer}',
+    '#hbc5-bar .hbc5-go{background:#16a34a;color:#fff}',
+    '#hbc5-bar .hbc5-x{background:#fff;color:#1e3a8a;padding:8px 11px}',
+    '#hbc5-note{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;display:none;max-width:92vw;padding:12px 18px;border-radius:12px;background:#b45309;color:#fff;font-size:15px;font-weight:600;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}',
+    '@media print{#hbc5-bar,#hbc5-note,.hbc5-sel{display:none!important}}'
+  ].join('');
+  document.head.appendChild(st);
+
+  /* ---------- Démarrage ---------- */
+  try { if (typeof render==='function') render(); } catch(e){}
+  later();
+  if (KO.length){
+    console.warn('[HBC5] non remplacé :', KO);
+    note('Module « Lancement par horaire » : '+KO.join(', ')+' non remplacé(s). Envoyez-moi ce message.');
+  }
+})();
+
+
+</script>
 <!-- ===================== PWA : installation et hors ligne ===================== -->
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -2364,6 +2938,5 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 </script>
-
 </body>
 </html>
