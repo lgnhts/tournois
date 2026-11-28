@@ -2937,7 +2937,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('./sw.js').catch(function(e){ console.warn('[PWA]', e); });
   });
 }
-</script>
+ </script>
 <style>
 .h6-zone[hidden],.h6-zone [hidden]{display:none!important}
 #h6Login{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(140deg,#0b0b0d 0%,#1d0a0c 55%,#a8121c 100%);overflow:auto}
@@ -2991,6 +2991,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 .h6-chips label.on{background:#fee2e2;border-color:#fca5a5}
 .h6-off td{opacity:.55}
 .h6-note{font-size:.82rem;color:var(--mut)}
+.h6-del{color:var(--red2);border-color:#fca5a5}
+.h6-del:hover{background:#fee2e2}
 @media(max-width:600px){
  #h6Chat{inset:0;width:auto;height:auto;border-radius:0}
  #h6ChatBtn{right:12px;bottom:12px;width:52px;height:52px}
@@ -3470,7 +3472,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     var L = ADM.users.filter(function (u) { return !f || String(u.username).toLowerCase().indexOf(f) >= 0; });
     el('h6AdmCount').textContent = '· ' + ADM.users.length + ' compte(s)';
     if (!L.length) { el('h6AdmList').innerHTML = '<p class="h6-note">Aucun compte.</p>'; return; }
-    var h = '<table class="h6-tab"><thead><tr><th>Compte</th><th>Rôle</th><th>Accès</th><th>Salons (en plus de « Général club »)</th></tr></thead><tbody>';
+    var h = '<table class="h6-tab"><thead><tr><th>Compte</th><th>Rôle</th><th>Accès</th><th>Salons (en plus de « Général club »)</th><th></th></tr></thead><tbody>';
     L.forEach(function (u) {
       var moi = ME && u.id === ME.id, adm = u.role === 'admin', actif = u.active !== false;
       h += '<tr class="' + (actif ? '' : 'h6-off') + '"><td><b>' + esc(u.username) + '</b>' + (moi ? ' <span class="h6-note">(vous)</span>' : '') +
@@ -3481,7 +3483,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  '<td>' + (adm ? '<span class="h6-note">Accès à tous les salons</span>' : '<div class="h6-chips">' + ADM.chans.map(function (c) {
           var on = !!ADM.mem[u.id + '|' + c.id];
           return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" data-u="' + esc(u.id) + '" data-f="ch" data-c="' + esc(c.id) + '"' + (on ? ' checked' : '') + '>' + esc(c.name) + '</label>';
-        }).join('') + '</div>') + '</td></tr>';
+        }).join('') + '</div>') + '</td>' +
+ '<td>' + (moi ? '' : '<button type="button" class="btn sm h6-del" data-del="' + esc(u.id) + '" title="Supprimer ce compte">🗑️ Supprimer</button>') + '</td></tr>';
     });
     el('h6AdmList').innerHTML = h + '</tbody></table>';
   }
@@ -3512,6 +3515,27 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       if (f !== 'ch' && Array.isArray(r.data) && !r.data.length) throw new Error('Modification refusée par les règles de sécurité');
       apres(); dessinerAdmin(); toast('✅ Modification enregistrée');
     }).catch(function (err) { toast('⚠️ ' + errTxt(err)); dessinerAdmin(); });
+  }
+
+  function supprimerCompte(u, bouton) {
+    var user = ADM.users.filter(function (x) { return x.id === u; })[0];
+    if (!user || !sb) return;
+    if (ME && u === ME.id) return toast('Vous ne pouvez pas supprimer votre propre compte');
+    if (!confirm('Supprimer DÉFINITIVEMENT le compte « ' + user.username + ' » ?\n\nSes messages dans les discussions seront aussi supprimés.\nCette action est irréversible.')) return;
+    if (user.role === 'admin' && !confirm('Attention : « ' + user.username + ' » est ADMINISTRATEUR.\nConfirmer la suppression ?')) return;
+    if (bouton) bouton.disabled = true;
+    sb.rpc('admin_delete_user', { uid: u }).then(function (r) {
+      if (r.error) throw r.error;
+      ADM.users = ADM.users.filter(function (x) { return x.id !== u; });
+      Object.keys(ADM.mem).forEach(function (k) { if (k.indexOf(u + '|') === 0) delete ADM.mem[k]; });
+      dessinerAdmin();
+      toast('🗑️ Compte « ' + user.username + ' » supprimé');
+    }).catch(function (e) {
+      if (bouton) bouton.disabled = false;
+      var m = String((e && e.message) || e);
+      if (/could not find the function|admin_delete_user/i.test(m)) toast('⚠️ Fonction de suppression absente : exécutez le SQL « admin_delete_user » dans Supabase');
+      else toast('⚠️ ' + errTxt(e));
+    });
   }
 
   /* =================== DISCUSSIONS =================== */
@@ -3635,6 +3659,10 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     };
     el('h6AdmQ').oninput = function () { ADM.filtre = this.value.trim(); dessinerAdmin(); };
     el('h6AdmList').onchange = changeAdmin;
+    el('h6AdmList').onclick = function (e) {
+      var b = e.target.closest('[data-del]'); if (!b) return;
+      supprimerCompte(b.getAttribute('data-del'), b);
+    };
 
     el('h6ChatBtn').onclick = function () { if (CH.open) fermerChat(); else ouvrirChat(); };
     el('h6ChatX').onclick = fermerChat;
