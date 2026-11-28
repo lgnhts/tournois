@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Générateur d'icônes HBC</title></head>
+<body style="font-family:sans-serif;padding:24px;max-width:600px">
+<h2>Générateur d'icônes HBC Tournois</h2>
+<p>1. Logo du club (de préférence carré) : <input type="file" id="f" accept="image/*"></p>
+<p>2. Couleur de fond : <input type="color" id="c" value="#ffffff"></p>
+<p>3. <button id="b" disabled>Télécharger les 4 icônes</button></p>
+<p id="apercu"></p>
+<script>
+var img = null;
+document.getElementById('f').onchange = function(e){
+  var r = new FileReader();
+  r.onload = function(){
+    img = new Image();
+    img.onload = function(){
+      document.getElementById('b').disabled = false;
+      var ap = document.getElementById('apercu'); ap.innerHTML = '';
+      ap.appendChild(dessine(128, 0.06)); ap.appendChild(dessine(128, 0.2));
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(e.target.files[0]);
+};
+function dessine(taille, marge){
+  var cv = document.createElement('canvas'); cv.width = cv.height = taille;
+  cv.style.margin = '6px'; cv.style.border = '1px solid #ccc';
+  var x = cv.getContext('2d');
+  x.fillStyle = document.getElementById('c').value; x.fillRect(0, 0, taille, taille);
+  var zone = taille * (1 - 2 * marge), k = Math.min(zone / img.width, zone / img.height);
+  var w = img.width * k, h = img.height * k;
+  x.drawImage(img, (taille - w) / 2, (taille - h) / 2, w, h);
+  return cv;
+}
+document.getElementById('b').onclick = function(){
+  [['icon-192.png', 192, 0.06], ['icon-512.png', 512, 0.06],
+   ['icon-maskable-512.png', 512, 0.2], ['apple-touch-icon.png', 180, 0.08]]
+  .forEach(function(it, i){
+    setTimeout(function(){
+      var a = document.createElement('a');
+      a.download = it[0]; a.href = dessine(it[1], it[2]).toDataURL('image/png'); a.click();
+    }, i * 400);
+  });
+};
+</script>
+</body>
+</html>
