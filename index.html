@@ -2938,5 +2938,777 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 </script>
+<style>
+.h6-zone[hidden],.h6-zone [hidden]{display:none!important}
+#h6Login{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(140deg,#0b0b0d 0%,#1d0a0c 55%,#a8121c 100%);overflow:auto}
+.h6-lcard{background:#fff;border-radius:18px;padding:24px 22px;width:min(400px,100%);box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center}
+.h6-lcard img{width:84px;height:84px;border-radius:50%;background:#000;object-fit:cover;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--red)}
+.h6-lcard h2{margin:14px 0 2px;font-size:1.25rem}
+.h6-lcard form{text-align:left;margin-top:14px}
+.h6-ltabs{display:flex;background:#f1f1f4;border-radius:12px;padding:4px;margin-top:14px}
+.h6-ltabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;color:#555}
+.h6-ltabs button.on{background:#fff;color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#h6LMsg{min-height:1.2em;font-size:.9rem;margin:10px 0 0}
+#h6LMsg.err{color:var(--red2);font-weight:600}
+#h6LMsg.ok{color:var(--green);font-weight:600}
+.h6-link{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem;margin-top:6px}
+.h6-me{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#ffffff12;color:#fff;font-weight:700;font-size:.88rem}
+.h6-me:hover{background:#ffffff24}
+.h6-me .role{font-size:.64rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--red);border-radius:6px;padding:2px 6px}
+.h6-me .role.lec{background:#475569}
+.h6-me small{margin-left:auto;font-weight:600;font-size:.72rem;color:#86efac}
+.h6-me small.off{color:#fbbf24}
+.h6-member .newT,.h6-member .logoBtns,.h6-member #hbSauvNav,.h6-member #hbHandNav,.h6-member .hbc5-sel,.h6-member #hbc5-bar,.h6-hide{display:none!important}
+#h6ChatBtn{position:fixed;right:18px;bottom:18px;z-index:9990;width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:1.6rem;cursor:pointer;box-shadow:0 8px 24px rgba(224,30,43,.45)}
+#h6ChatBtn:hover{background:var(--red2)}
+#h6Badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:var(--red);font-size:.75rem;font-weight:900;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px var(--red)}
+#hbxBanner{bottom:90px!important}
+#h6Chat{position:fixed;right:18px;bottom:88px;z-index:9991;width:min(400px,calc(100vw - 36px));height:min(560px,calc(100vh - 110px));background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.h6-chead{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(90deg,var(--ink),var(--ink2));color:#fff;border-bottom:3px solid var(--red);flex:none}
+.h6-chead button{margin-left:auto;background:#ffffff1f;border:0;color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+.h6-ctabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafafb;flex:none}
+.h6-ctabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;color:#333}
+.h6-ctabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.h6-ctabs i{font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:0 6px;margin-left:5px;font-size:.72rem}
+.h6-ctabs button.on i{background:#fff;color:var(--red)}
+.h6-msgs{flex:1;overflow-y:auto;padding:10px 12px;background:#f3f3f5;display:flex;flex-direction:column;gap:6px}
+.h6-day{align-self:center;font-size:.72rem;color:var(--mut);background:#fff;border-radius:99px;padding:2px 10px;margin:6px 0}
+.h6-m{max-width:82%;align-self:flex-start;background:#fff;border-radius:12px 12px 12px 4px;padding:6px 10px;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:.92rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.h6-m.me{align-self:flex-end;background:#ffe4e6;border-radius:12px 12px 4px 12px}
+.h6-m b{display:block;font-size:.75rem;color:var(--red2)}
+.h6-m time{display:block;text-align:right;font-size:.68rem;color:var(--mut);margin-top:2px}
+.h6-cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);flex:none;align-items:flex-end}
+.h6-cform textarea{resize:none;max-height:120px;min-height:42px;height:42px}
+.h6-cform .btn{flex:none;height:42px}
+.h6-empty{margin:auto;color:var(--mut);text-align:center;font-size:.9rem;padding:20px}
+#h6Adm{width:min(1050px,96vw)}
+.h6-tab{width:100%;border-collapse:collapse;font-size:.88rem}
+.h6-tab th,.h6-tab td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.h6-tab select{width:auto;padding:5px 7px}
+.h6-chips{display:flex;flex-wrap:wrap;gap:4px}
+.h6-chips label{display:inline-flex;align-items:center;gap:4px;margin:0;padding:3px 8px;border:1px solid var(--line);border-radius:99px;font-size:.78rem;font-weight:600;cursor:pointer;background:#fff}
+.h6-chips input{width:auto;margin:0}
+.h6-chips label.on{background:#fee2e2;border-color:#fca5a5}
+.h6-off td{opacity:.55}
+.h6-note{font-size:.82rem;color:var(--mut)}
+@media(max-width:600px){
+ #h6Chat{inset:0;width:auto;height:auto;border-radius:0}
+ #h6ChatBtn{right:12px;bottom:12px;width:52px;height:52px}
+ .h6-tab thead{display:none}
+ .h6-tab tr{display:block;border-bottom:2px solid var(--line);padding:6px 0}
+ .h6-tab td{display:block;border:0;padding:4px 2px}
+}
+@media print{#h6Login,#h6Chat,#h6ChatBtn,#h6Me,#h6Acc,#h6Adm{display:none!important}}
+</style>
+
+<!-- ===== Écran de connexion ===== -->
+<div id="h6Login" class="h6-zone" hidden>
+  <div class="h6-lcard">
+    <img id="h6LLogo" alt="HBC Grand-Fort-Philippe">
+    <h2>HBC Grand-Fort-Philippe</h2>
+    <div class="h6-note">Tournois et discussions du club</div>
+    <div class="h6-ltabs"><button type="button" data-m="in" class="on">Connexion</button><button type="button" data-m="up">Créer un compte</button></div>
+    <form id="h6LForm" autocomplete="on">
+      <label>Pseudo<input id="h6LUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="ex. : julien.d"></label>
+      <label>Mot de passe<input id="h6LPass" type="password" autocomplete="current-password" placeholder="6 caractères minimum"></label>
+      <label id="h6LConfW" hidden>Confirmer le mot de passe<input id="h6LConf" type="password" autocomplete="new-password"></label>
+      <button class="btn primary big" type="submit" id="h6LGo">Se connecter</button>
+    </form>
+    <p id="h6LMsg"></p>
+    <button type="button" class="h6-link" id="h6LForgot">Mot de passe oublié ?</button>
+  </div>
+</div>
+
+<!-- ===== Bouton compte (déplacé automatiquement dans le menu) ===== -->
+<button type="button" id="h6Me" class="h6-zone h6-me" hidden></button>
+
+<!-- ===== Discussions ===== -->
+<button type="button" id="h6ChatBtn" class="h6-zone" title="Discussions" hidden>💬<span id="h6Badge" hidden></span></button>
+<div id="h6Chat" class="h6-zone" hidden>
+  <div class="h6-chead"><b>💬 Discussions</b><button type="button" id="h6ChatX" title="Fermer">✕</button></div>
+  <div id="h6Tabs" class="h6-ctabs"></div>
+  <div id="h6Msgs" class="h6-msgs"></div>
+  <form id="h6Form" class="h6-cform">
+    <textarea id="h6Text" rows="1" maxlength="2000" placeholder="Votre message… (Entrée pour envoyer)"></textarea>
+    <button class="btn primary" type="submit" title="Envoyer">➤</button>
+  </form>
+</div>
+
+<!-- ===== Mon compte ===== -->
+<dialog id="h6Acc" class="h6-zone"><div class="dlg">
+  <div class="row between"><h3 style="margin:0">👤 Mon compte</h3><button class="btn sm" type="button" data-h6="close">✕</button></div>
+  <p id="h6AccInfo"></p>
+  <div class="card"><h3>🔑 Changer de mot de passe</h3>
+    <div class="g2"><label>Nouveau mot de passe<input id="h6P1" type="password" autocomplete="new-password"></label>
+    <label>Confirmer<input id="h6P2" type="password" autocomplete="new-password"></label></div>
+    <button class="btn" type="button" id="h6PGo">💾 Modifier le mot de passe</button></div>
+  <div class="row wrap" style="justify-content:flex-end">
+    <button class="btn primary" type="button" id="h6AccAdm" hidden>🛡️ Administration</button>
+    <button class="btn" type="button" id="h6AccOut">🚪 Se déconnecter</button>
+  </div>
+</div></dialog>
+
+<!-- ===== Administration ===== -->
+<dialog id="h6Adm" class="h6-zone"><div class="dlg">
+  <div class="row between"><h3 style="margin:0">🛡️ Administration</h3><button class="btn sm" type="button" data-h6="close">✕</button></div>
+  <div class="card" style="margin-top:12px"><h3>📡 Publication des tournois</h3>
+    <div id="h6Etat" class="h6-note"></div>
+    <label class="chk" style="margin:10px 0"><input type="checkbox" id="h6Auto"> Publier automatiquement chaque modification</label>
+    <div class="row wrap">
+      <button class="btn primary" type="button" id="h6Pub">📤 Publier maintenant</button>
+      <button class="btn" type="button" id="h6Get">📥 Récupérer la version en ligne</button>
+    </div>
+    <p class="h6-note">N'utilisez qu'un seul appareil administrateur à la fois pour modifier les tournois.</p>
+  </div>
+  <div class="card">
+    <div class="row between wrap"><h3 style="margin:0">👥 Comptes <span id="h6AdmCount" class="h6-note"></span></h3>
+      <input id="h6AdmQ" type="search" placeholder="Rechercher un pseudo…" style="max-width:240px"></div>
+    <p class="h6-note">Les membres voient les tournois en lecture seule et le salon « Général club ». Cochez les catégories auxquelles chacun a accès. Un compte bloqué ne peut plus se connecter. Les changements s'appliquent au prochain chargement de l'appli de la personne.</p>
+    <div id="h6AdmList"></div>
+  </div>
+</div></dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================== À REMPLIR ================== */
+  var SUPABASE_URL = 'https://nsobfhfvrnohrfackbdp.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_-9vkIkTrZKxOkZ-1i80PNw_4VTVtK2-';
+  /* =============================================== */
+
+  var DOMAINE = 'hbc-gfp.app', KEY = 'hbc_tournoi_v5', DATA = 'tournois';
+  var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  var LS = window.localStorage;
+  var sb = null, ME = null, ROLE = null, ONLINE = navigator.onLine !== false;
+  var SYNC = false, MODE = 'in', SORTIE = false, DEJA = false, ECOUTE = null;
+  var CH = { list: [], cur: 'general', unread: {}, open: false, msgs: [], acces: {} };
+  var ADM = { users: [], chans: [], mem: {}, filtre: '' };
+
+  /* ---------- Outils ---------- */
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function get(k) { try { return LS.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { LS.setItem(k, v); } catch (e) {} }
+  function del(k) { try { LS.removeItem(k); } catch (e) {} }
+  function toast(t) { if (typeof window.toast === 'function') window.toast(t); else alert(t); }
+  function hash(s) { s = String(s || ''); var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '-' + s.length; }
+  function rendre() { try { if (typeof window.render === 'function') window.render(); } catch (e) {} }
+  function adresse(p) {
+    var s = String(p || '').trim().toLowerCase();
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    s = s.replace(/[^a-z0-9._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
+    return s ? s + '@' + DOMAINE : '';
+  }
+  function errTxt(e) {
+    var m = String((e && (e.message || e.error_description || e.error)) || e || '');
+    if (/invalid login/i.test(m)) return 'Pseudo ou mot de passe incorrect.';
+    if (/already registered|already been registered|already exists/i.test(m)) return 'Ce pseudo est déjà utilisé.';
+    if (/at least 6|password should/i.test(m)) return 'Le mot de passe doit contenir au moins 6 caractères.';
+    if (/not confirmed/i.test(m)) return 'Compte non confirmé : désactivez « Confirm email » dans Supabase (Authentication → Sign In / Providers → Email).';
+    if (/email address .*invalid|invalid email|unable to validate email/i.test(m)) return 'Adresse fictive refusée par Supabase : vérifiez que « Confirm email » est bien désactivé.';
+    if (/rate limit/i.test(m)) return 'Trop de tentatives : patientez quelques minutes.';
+    if (/failed to fetch|network|load failed|timeout/i.test(m)) return 'Pas de connexion internet (ou Supabase injoignable).';
+    if (/row-level security|permission denied|refusée/i.test(m)) return 'Action refusée par les règles de sécurité (droits insuffisants).';
+    return m || 'Erreur inconnue';
+  }
+
+  /* ---------- Bibliothèque Supabase ---------- */
+  function chargerLib() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'), fini = false;
+      var t = setTimeout(function () { if (!fini) { fini = true; rej(new Error('timeout')); } }, 15000);
+      s.src = LIB;
+      s.onload = function () { if (fini) return; fini = true; clearTimeout(t); (window.supabase && window.supabase.createClient) ? res() : rej(new Error('Bibliothèque Supabase invalide')); };
+      s.onerror = function () { if (fini) return; fini = true; clearTimeout(t); rej(new Error('Failed to fetch')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  /* =================== CONNEXION =================== */
+  function montrerLogin() {
+    var img = el('h6LLogo');
+    try { img.src = (DB && DB.logo) || DEFAULT_LOGO; } catch (e) {}
+    el('h6Login').hidden = false;
+    setTimeout(function () { var u = el('h6LUser'); if (u && !u.value) u.focus(); }, 50);
+  }
+  function cacherLogin() { el('h6Login').hidden = true; }
+  function msgLogin(t, cls) { var m = el('h6LMsg'); m.textContent = t || ''; m.className = cls || ''; }
+  function modeLogin(m) {
+    MODE = m;
+    Array.prototype.forEach.call(document.querySelectorAll('.h6-ltabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+    el('h6LConfW').hidden = m !== 'up';
+    el('h6LGo').textContent = m === 'up' ? 'Créer mon compte' : 'Se connecter';
+    el('h6LPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password');
+    msgLogin('');
+  }
+  function soumettre(e) {
+    e.preventDefault();
+    var pseudo = el('h6LUser').value.trim(), mdp = el('h6LPass').value, mail = adresse(pseudo);
+    if (pseudo.length < 3 || !mail) return msgLogin('Pseudo : 3 caractères minimum (lettres, chiffres, point, tiret).', 'err');
+    if (mdp.length < 6) return msgLogin('Mot de passe : 6 caractères minimum.', 'err');
+    if (MODE === 'up' && mdp !== el('h6LConf').value) return msgLogin('Les deux mots de passe sont différents.', 'err');
+    if (!sb) return msgLogin('Supabase n\'est pas chargé : vérifiez la connexion internet puis rechargez la page.', 'err');
+    var b = el('h6LGo'); b.disabled = true; msgLogin(MODE === 'up' ? 'Création du compte…' : 'Connexion…', '');
+    var p = MODE === 'up'
+      ? sb.auth.signUp({ email: mail, password: mdp, options: { data: { username: pseudo } } })
+      : sb.auth.signInWithPassword({ email: mail, password: mdp });
+    p.then(function (r) {
+      if (r.error) throw r.error;
+      if (!r.data || !r.data.session) throw new Error('Email not confirmed');
+      if (MODE === 'up') msgLogin('✅ Compte créé !', 'ok');
+      return connecte(r.data.user);
+    }).catch(function (err) { msgLogin(errTxt(err), 'err'); })
+      .then(function () { b.disabled = false; });
+  }
+  function chargerProfil(user) {
+    return sb.from('profiles').select('id,username,role,active').eq('id', user.id).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      if (r.data) return r.data;
+      var pseudo = (user.user_metadata && user.user_metadata.username) || String(user.email || '').split('@')[0];
+      return sb.from('profiles').insert({ id: user.id, username: pseudo }).select('id,username,role,active').single().then(function (r2) {
+        if (r2.error) throw r2.error;
+        return r2.data;
+      });
+    });
+  }
+  function connecte(user) {
+    return chargerProfil(user).then(function (p) {
+      if (p.active === false) {
+        SORTIE = true; del('gfp6_profile');
+ return sb.auth.signOut().catch(function () {}).then(function () {
+   montrerLogin(); msgLogin('🚫 Ce compte est bloqué. Contactez l\'administrateur du club.', 'err');
+        });
+      }
+      put('gfp6_profile', JSON.stringify(p));
+      appliquerRole(p); cacherLogin(); enLigne(true);
+      ecouter();
+      chargerSalons().catch(function () {});
+      return ROLE === 'admin' ? syncAdmin() : recuperer();
+    });
+  }
+  function deconnecter() {
+    if (ROLE === 'admin' && get('gfp6_pending') && !confirm('Des modifications ne sont pas encore publiées.\nSe déconnecter quand même ?')) return;
+    if (!confirm('Se déconnecter ?')) return;
+    SORTIE = true; del('gfp6_profile');
+    (sb ? sb.auth.signOut().catch(function () {}) : Promise.resolve()).then(function () { del('gfp6-auth'); location.reload(); });
+  }
+
+  /* =================== RÔLES ET MODE CONSULTATION =================== */
+  function appliquerRole(p) {
+    var ancien = ROLE;
+    ME = p; ROLE = p.role === 'admin' ? 'admin' : 'membre';
+    document.body.classList.toggle('h6-member', ROLE !== 'admin');
+    el('h6ChatBtn').hidden = false;
+    majPill();
+    if (ROLE === 'membre') {
+      try {
+        var a = get('gfp6_active');
+        if (a && DB.activeId !== a && DB.tournaments.some(function (t) { return t.id === a; })) DB.activeId = a;
+ if (VIEW === 'create') VIEW = DB.tournaments.length ? 'dashboard' : 'list';
+      } catch (e) {}
+      rendre(); verrouiller();
+    } else if (ancien === 'membre') deverrouiller();
+  }
+
+  var RACINES = ['view', 'tools', 'dlgMatch', 'dlgTeam'];
+  var PERMIS = /\b(go|switchT|openMatch|openTeam|exportJSON|copyExcel)[(]|window[.]print|[.]close[(]|FILTER[.]/;
+  function permis(x) {
+    if (x.closest('.h6-zone,#photosPage,#phLb,#phNav,#nav')) return true;
+    if (x.id === 'tSel') return true;
+    var code = (x.getAttribute('onclick') || '') + ' ' + (x.getAttribute('onchange') || '');
+    if (/go[(]'create'[)]|openTeam[(][)]/.test(code)) return false;
+    return PERMIS.test(code);
+  }
+  function verrouiller() {
+    if (ROLE !== 'membre') return;
+    RACINES.forEach(function (id) {
+      var r = el(id); if (!r) return;
+      Array.prototype.forEach.call(r.querySelectorAll('button,a,input,select,textarea'), function (x) {
+        if (permis(x)) return;
+        if (x.tagName === 'BUTTON' || x.tagName === 'A') x.classList.add('h6-hide');
+        else if (!x.disabled) { x.disabled = true; x.classList.add('h6-ro'); }
+      });
+    });
+  }
+  function deverrouiller() {
+    Array.prototype.forEach.call(document.querySelectorAll('.h6-hide'), function (x) { x.classList.remove('h6-hide'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.h6-ro'), function (x) { x.disabled = false; x.classList.remove('h6-ro'); });
+    rendre();
+  }
+  var lockPlan = false;
+  function planLock() {
+    if (ROLE !== 'membre' || lockPlan) return;
+    lockPlan = true;
+    requestAnimationFrame(function () { lockPlan = false; verrouiller(); });
+  }
+  function installerGardes() {
+    RACINES.forEach(function (id) {
+      var r = el(id);
+      if (r && window.MutationObserver) new MutationObserver(planLock).observe(r, { childList: true, subtree: true });
+    });
+    document.addEventListener('click', function (e) {
+      if (ROLE !== 'membre') return;
+      var t = e.target; if (!t || !t.closest) return;
+      var dans = RACINES.some(function (id) { var r = el(id); return r && r.contains(t); }) || t.closest('aside .newT, aside .logoBtns');
+      if (!dans) return;
+      var x = t.closest('button,a,input,select,textarea,[onclick]');
+      if (!x || permis(x)) return;
+      e.preventDefault(); e.stopPropagation();
+      toast('👀 Mode consultation : seul l\'administrateur peut modifier les tournois');
+    }, true);
+    if (typeof window.go === 'function') {
+      var go6 = window.go;
+      window.go = function (v) {
+        if (ROLE === 'membre' && v === 'create') { toast('👀 Mode consultation : création réservée à l\'administrateur'); return; }
+        return go6.apply(this, arguments);
+      };
+    }
+    if (typeof window.render === 'function') {
+      var r6 = window.render;
+      window.render = function () {
+        if (ROLE === 'membre') { try { if (VIEW === 'create') VIEW = DB.tournaments.length ? 'dashboard' : 'list'; } catch (e) {} }
+        return r6.apply(this, arguments);
+      };
+    }
+  }
+
+  /* Écritures dans le stockage : bloquées pour les membres, publiées pour l'admin */
+  var set0 = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    if (this === LS && String(k) === KEY && !SYNC && ROLE) {
+      if (ROLE === 'membre') {
+ try { var a = JSON.parse(v).activeId; if (a) set0.call(LS, 'gfp6_active', a); } catch (e) {}
+        return;
+      }
+      var r = set0.apply(this, arguments);
+      planPub();
+      return r;
+    }
+    return set0.apply(this, arguments);
+  };
+
+  /* =================== SYNCHRONISATION DES TOURNOIS =================== */
+  function autoPub() { return get('gfp6_autopub') !== '0'; }
+  var pubT = null, PUB_EN_COURS = false;
+  function planPub() {
+    put('gfp6_pending', '1'); majEtat();
+    if (!autoPub()) return;
+    clearTimeout(pubT);
+    pubT = setTimeout(function () { publier(false); }, 2500);
+  }
+  function publier(manuel) {
+    if (!sb || ROLE !== 'admin') { if (manuel) toast('Connexion internet nécessaire'); return Promise.resolve(false); }
+    var raw = get(KEY);
+    if (!raw) { if (manuel) toast('Rien à publier'); return Promise.resolve(false); }
+    if (PUB_EN_COURS) { clearTimeout(pubT); pubT = setTimeout(function () { publier(manuel); }, 1500); return Promise.resolve(false); }
+    PUB_EN_COURS = true;
+    return sb.from('app_data').upsert({ key: DATA, value: raw }, { onConflict: 'key' }).select('updated_at').single().then(function (r) {
+      if (r.error) throw r.error;
+      put('gfp6_ver', r.data.updated_at); put('gfp6_h', hash(raw));
+      if (get(KEY) === raw) del('gfp6_pending');
+      enLigne(true);
+      if (manuel) toast('✅ Tournois publiés : les membres les voient maintenant');
+      return true;
+    }).catch(function (e) {
+      put('gfp6_pending', '1');
+      if (!navigator.onLine) enLigne(false);
+      if (manuel) toast('⚠️ Publication impossible : ' + errTxt(e)); else console.warn('[HBC6] publication', e);
+      return false;
+    }).then(function (ok) { PUB_EN_COURS = false; majEtat(); return ok; });
+  }
+
+  function appliquer(raw, ver) {
+    var local = get(KEY);
+    if (ver && ver === get('gfp6_ver') && local && hash(local) === get('gfp6_h')) return Promise.resolve(false);
+    var d; try { d = JSON.parse(raw); } catch (e) { return Promise.resolve(false); }
+    if (!d || !Array.isArray(d.tournaments)) return Promise.resolve(false);
+    var avant = (local && (ROLE === 'admin' || !get('gfp6_ver')) && window.hbcSauvegarde)
+      ? Promise.resolve(window.hbcSauvegarde.maintenant()).catch(function () {}) : Promise.resolve();
+    return avant.then(function () {
+      var a = ROLE === 'membre' ? get('gfp6_active') : null;
+      try { if (!a && DB) a = DB.activeId; } catch (e) {}
+      if (a && d.tournaments.some(function (t) { return t.id === a; })) d.activeId = a;
+      if (!d.tournaments.some(function (t) { return t.id === d.activeId; })) d.activeId = d.tournaments[0] ? d.tournaments[0].id : null;
+      var txt = JSON.stringify(d);
+      SYNC = true;
+      try { LS.setItem(KEY, txt); } catch (e) { toast('⚠️ Stockage plein : impossible d\'enregistrer les tournois reçus'); }
+      SYNC = false;
+      put('gfp6_ver', ver || ''); put('gfp6_h', hash(txt));
+      if (ROLE === 'admin') del('gfp6_pending');
+      try {
+        DB = d;
+        DB.tournaments.forEach(function (t) { try { migrate(t); } catch (e) {} });
+        if (VIEW === 'create' && DB.tournaments.length) VIEW = 'dashboard';
+        rendre();
+      } catch (e) { location.reload(); }
+      return true;
+    });
+  }
+
+  function recuperer() {
+    if (!sb) return Promise.resolve();
+    return sb.from('app_data').select('value,updated_at').eq('key', DATA).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      enLigne(true);
+      if (!r.data) { if (ROLE === 'membre' && !DEJA) toast('ℹ️ Aucun tournoi n\'a encore été publié par l\'administrateur'); DEJA = true; return; }
+      return appliquer(r.data.value, r.data.updated_at).then(function (change) {
+        if (change && DEJA && ROLE === 'membre') toast('🔄 Tournois mis à jour');
+        DEJA = true;
+      });
+    }).catch(function (e) { enLigne(false); console.warn('[HBC6] récupération', e); });
+  }
+
+  function recupererForce() {
+    if (!sb) return toast('Connexion internet nécessaire');
+    if (!confirm('Remplacer les tournois de cet appareil par la version en ligne ?\n\nUne sauvegarde de l\'état actuel est faite juste avant.')) return;
+    sb.from('app_data').select('value,updated_at').eq('key', DATA).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      if (!r.data) { toast('Aucune version en ligne'); return; }
+      del('gfp6_h');
+      return appliquer(r.data.value, r.data.updated_at).then(function () { toast('📥 Version en ligne chargée'); majEtat(); });
+    }).catch(function (e) { toast('⚠️ ' + errTxt(e)); });
+  }
+
+  function syncAdmin() {
+    return sb.from('app_data').select('value,updated_at,updated_by').eq('key', DATA).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      var local = get(KEY), ver = get('gfp6_ver'), d = r.data;
+      if (!d) {
+        if (local && confirm('Aucun tournoi n\'est encore publié.\n\nPublier maintenant les tournois de cet appareil pour que les membres les voient ?')) return publier(true);
+        return;
+      }
+      if (d.value === local) { put('gfp6_ver', d.updated_at); put('gfp6_h', hash(local)); del('gfp6_pending'); majEtat(); return; }
+      if (ver && d.updated_at === ver) return publier(false);
+      var quand = new Date(d.updated_at).toLocaleString('fr-FR');
+      if (confirm('La version en ligne des tournois est différente de celle de cet appareil\n(publiée le ' + quand + (d.updated_by ? ' par ' + d.updated_by : '') + ').\n\nOK : charger la version en ligne sur cet appareil\nAnnuler : garder la version de cet appareil')) {
+ return appliquer(d.value, d.updated_at).then(function () { toast('📥 Version en ligne chargée'); });
+      }
+      if (confirm('Remplacer la version en ligne par celle de cet appareil ?\n\nLes membres verront alors les tournois de cet appareil.')) return publier(true);
+      put('gfp6_autopub', '0'); majEtat();
+      toast('⏸️ Publication automatique suspendue : utilisez 🛡️ Administration → Publier');
+    }).catch(function (e) { enLigne(false); console.warn('[HBC6] synchro admin', e); });
+  }
+
+  /* =================== TEMPS RÉEL =================== */
+  var recT = null;
+  function ecouter() {
+    if (ECOUTE || !sb) return;
+    ECOUTE = sb.channel('hbc6')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'app_data' }, function (p) {
+ if (ROLE !== 'membre') return;
+        var k = (p.new && p.new.key) || (p.old && p.old.key);
+        if (k && k !== DATA) return;
+ clearTimeout(recT); recT = setTimeout(recuperer, 800);
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, function (p) { recuMessage(p.new); })
+      .subscribe(function (st) { if (st === 'SUBSCRIBED') enLigne(true); });
+  }
+
+  /* =================== ÉTAT / BOUTON COMPTE =================== */
+  function enLigne(v) { ONLINE = v; majPill(); majEtat(); }
+  function majPill() {
+    var b = el('h6Me'); if (!b || !ME) return;
+    b.hidden = false;
+    b.innerHTML = (ROLE === 'admin' ? '🛡️' : '👤') + ' <span>' + esc(ME.username) + '</span>' +
+      (ROLE === 'admin' ? '<span class="role">Admin</span>' : '<span class="role lec">Lecture</span>') +
+      '<small class="' + (ONLINE ? '' : 'off') + '">● ' + (ONLINE ? 'en ligne' : 'hors ligne') + '</small>';
+    b.title = ROLE === 'admin' ? 'Administrateur : vous gérez toute l\'application' : 'Consultation : vous voyez les tournois sans pouvoir les modifier';
+  }
+  function majEtat() {
+    var e = el('h6Etat'); if (!e) return;
+    var v = get('gfp6_ver'), p = get('gfp6_pending');
+    e.innerHTML = (ONLINE ? '🟢 En ligne' : '🟠 Hors ligne') + ' · Dernière publication : <b>' + (v ? esc(new Date(v).toLocaleString('fr-FR')) : 'jamais') + '</b> · ' +
+      (p ? '<span style="color:#b45309;font-weight:700">modifications non publiées</span>' : '<span style="color:#15803d;font-weight:700">à jour</span>');
+    var a = el('h6Auto'); if (a) a.checked = autoPub();
+  }
+  function ouvrirCompte() {
+    if (!ME) return;
+    el('h6AccInfo').innerHTML = 'Connecté(e) en tant que <b>' + esc(ME.username) + '</b> · ' +
+      (ROLE === 'admin' ? '🛡️ Administrateur' : '👤 Membre (consultation)') +
+      '<br><span class="h6-note">' + (ONLINE ? '🟢 En ligne' : '🟠 Hors ligne : affichage de la dernière version reçue') + '</span>';
+    el('h6AccAdm').hidden = ROLE !== 'admin';
+    el('h6P1').value = ''; el('h6P2').value = '';
+    el('h6Acc').showModal();
+  }
+  function changerMdp() {
+    var a = el('h6P1').value, b = el('h6P2').value;
+    if (a.length < 6) return toast('Mot de passe : 6 caractères minimum');
+    if (a !== b) return toast('Les deux mots de passe sont différents');
+    if (!sb) return toast('Connexion internet nécessaire');
+    sb.auth.updateUser({ password: a }).then(function (r) {
+      if (r.error) throw r.error;
+      el('h6P1').value = ''; el('h6P2').value = '';
+      toast('🔑 Mot de passe modifié');
+    }).catch(function (e) { toast('⚠️ ' + errTxt(e)); });
+  }
+
+  /* =================== ADMINISTRATION =================== */
+  function ouvrirAdmin() {
+    if (ROLE !== 'admin') return;
+    if (el('h6Acc').open) el('h6Acc').close();
+    el('h6Adm').showModal(); majEtat();
+    var box = el('h6AdmList');
+    if (!sb) { box.innerHTML = '<p class="h6-note">📴 Connexion internet nécessaire.</p>'; return; }
+    box.innerHTML = '<p class="h6-note">Chargement…</p>';
+    Promise.all([
+      sb.from('profiles').select('id,username,role,active,created_at').order('username'),
+      sb.from('channels').select('id,name,position').order('position'),
+      sb.from('channel_members').select('user_id,channel')
+    ]).then(function (r) {
+      for (var i = 0; i < 3; i++) if (r[i].error) throw r[i].error;
+      ADM.users = r[0].data || [];
+      ADM.chans = (r[1].data || []).filter(function (c) { return c.id !== 'general'; });
+      ADM.mem = {};
+      (r[2].data || []).forEach(function (x) { ADM.mem[x.user_id + '|' + x.channel] = 1; });
+      dessinerAdmin();
+    }).catch(function (e) { box.innerHTML = '<p class="h6-note">⚠️ ' + esc(errTxt(e)) + '</p>'; });
+  }
+  function dessinerAdmin() {
+    var f = ADM.filtre.toLowerCase();
+    var L = ADM.users.filter(function (u) { return !f || String(u.username).toLowerCase().indexOf(f) >= 0; });
+    el('h6AdmCount').textContent = '· ' + ADM.users.length + ' compte(s)';
+    if (!L.length) { el('h6AdmList').innerHTML = '<p class="h6-note">Aucun compte.</p>'; return; }
+    var h = '<table class="h6-tab"><thead><tr><th>Compte</th><th>Rôle</th><th>Accès</th><th>Salons (en plus de « Général club »)</th></tr></thead><tbody>';
+    L.forEach(function (u) {
+      var moi = ME && u.id === ME.id, adm = u.role === 'admin', actif = u.active !== false;
+      h += '<tr class="' + (actif ? '' : 'h6-off') + '"><td><b>' + esc(u.username) + '</b>' + (moi ? ' <span class="h6-note">(vous)</span>' : '') +
+        (u.created_at ? '<br><span class="h6-note">inscrit le ' + new Date(u.created_at).toLocaleDateString('fr-FR') + '</span>' : '') + '</td>' +
+        '<td><select data-u="' + esc(u.id) + '" data-f="role"' + (moi ? ' disabled' : '') + '>' +
+        '<option value="membre"' + (adm ? '' : ' selected') + '>👤 Membre</option><option value="admin"' + (adm ? ' selected' : '') + '>🛡️ Admin</option></select></td>' +
+        '<td><label class="chk" style="margin:0"><input type="checkbox" data-u="' + esc(u.id) + '" data-f="active"' + (actif ? ' checked' : '') + (moi ? ' disabled' : '') + '> ' + (actif ? 'Actif' : '🚫 Bloqué') + '</label></td>' +
+ '<td>' + (adm ? '<span class="h6-note">Accès à tous les salons</span>' : '<div class="h6-chips">' + ADM.chans.map(function (c) {
+          var on = !!ADM.mem[u.id + '|' + c.id];
+          return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" data-u="' + esc(u.id) + '" data-f="ch" data-c="' + esc(c.id) + '"' + (on ? ' checked' : '') + '>' + esc(c.name) + '</label>';
+        }).join('') + '</div>') + '</td></tr>';
+    });
+    el('h6AdmList').innerHTML = h + '</tbody></table>';
+  }
+  function changeAdmin(e) {
+    var i = e.target, u = i.getAttribute('data-u'), f = i.getAttribute('data-f');
+    if (!u || !f || !sb) return;
+    var user = ADM.users.filter(function (x) { return x.id === u; })[0]; if (!user) return;
+    var q, apres;
+    if (f === 'role') {
+      var v = i.value;
+      if (v === 'admin' && !confirm('Donner les droits ADMINISTRATEUR à « ' + user.username + ' » ?\n\nIl pourra modifier tous les tournois et gérer les comptes.')) { i.value = user.role; return; }
+      q = sb.from('profiles').update({ role: v }).eq('id', u).select('id');
+      apres = function () { user.role = v; };
+    } else if (f === 'active') {
+      var act = i.checked;
+      if (!act && !confirm('Bloquer le compte « ' + user.username + ' » ?\nIl ne pourra plus se connecter.')) { i.checked = true; return; }
+      q = sb.from('profiles').update({ active: act }).eq('id', u).select('id');
+      apres = function () { user.active = act; };
+    } else if (f === 'ch') {
+      var c = i.getAttribute('data-c'), on = i.checked;
+      q = on ? sb.from('channel_members').insert({ user_id: u, channel: c })
+      : sb.from('channel_members').delete().eq('user_id', u).eq('channel', c);
+      apres = function () { if (on) ADM.mem[u + '|' + c] = 1; else delete ADM.mem[u + '|' + c]; };
+    } else return;
+    i.disabled = true;
+    q.then(function (r) {
+      if (r.error && r.error.code !== '23505') throw r.error;
+      if (f !== 'ch' && Array.isArray(r.data) && !r.data.length) throw new Error('Modification refusée par les règles de sécurité');
+      apres(); dessinerAdmin(); toast('✅ Modification enregistrée');
+    }).catch(function (err) { toast('⚠️ ' + errTxt(err)); dessinerAdmin(); });
+  }
+
+  /* =================== DISCUSSIONS =================== */
+  function chargerSalons() {
+    if (!sb || !ME) return Promise.resolve();
+    var q1 = sb.from('channels').select('id,name,position').order('position');
+    var q2 = ROLE === 'admin' ? Promise.resolve({ data: [] }) : sb.from('channel_members').select('channel').eq('user_id', ME.id);
+    return Promise.all([q1, q2]).then(function (r) {
+      if (r[0].error) throw r[0].error;
+      var mes = {};
+      (r[1].data || []).forEach(function (x) { mes[x.channel] = 1; });
+      CH.list = (r[0].data || []).filter(function (c) { return ROLE === 'admin' || c.id === 'general' || mes[c.id]; });
+      CH.acces = {};
+      CH.list.forEach(function (c) { CH.acces[c.id] = 1; });
+      if (!CH.acces[CH.cur]) CH.cur = CH.list[0] ? CH.list[0].id : 'general';
+      dessinerSalons();
+    });
+  }
+  function dessinerSalons() {
+    var t = el('h6Tabs'); if (!t) return;
+    t.innerHTML = CH.list.length ? CH.list.map(function (c) {
+      var n = CH.unread[c.id] || 0;
+      return '<button type="button" data-ch="' + esc(c.id) + '" class="' + (c.id === CH.cur ? 'on' : '') + '">' +
+        (c.id === 'general' ? '📣 ' : '# ') + esc(c.name) + (n ? '<i>' + n + '</i>' : '') + '</button>';
+    }).join('') : '<span class="h6-note">Aucun salon accessible.</span>';
+  }
+  function majBadge() {
+    var n = 0; Object.keys(CH.unread).forEach(function (k) { n += CH.unread[k] || 0; });
+    var b = el('h6Badge'); b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n;
+  }
+  function chargerMessages() {
+    var ch = CH.cur, box = el('h6Msgs');
+    CH.unread[ch] = 0; majBadge(); dessinerSalons();
+    if (!sb) { box.innerHTML = '<div class="h6-empty">📴 Discussions indisponibles hors ligne.</div>'; return Promise.resolve(); }
+    if (!CH.acces[ch]) { box.innerHTML = '<div class="h6-empty">Aucun salon accessible.</div>'; return Promise.resolve(); }
+    box.innerHTML = '<div class="h6-empty">Chargement…</div>';
+    return sb.from('messages').select('id,channel,user_id,username,content,created_at').eq('channel', ch)
+      .order('created_at', { ascending: false }).limit(150).then(function (r) {
+        if (ch !== CH.cur) return;
+        if (r.error) throw r.error;
+        CH.msgs = (r.data || []).reverse();
+ dessinerMessages(true);
+      });
+  }
+  function dessinerMessages(bas) {
+    var box = el('h6Msgs'); if (!box) return;
+    var proche = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    if (!CH.msgs.length) { box.innerHTML = '<div class="h6-empty">Aucun message pour l\'instant.<br>Lancez la discussion ! 👋</div>'; return; }
+    var h = '', jour = '';
+    CH.msgs.forEach(function (m) {
+      var d = new Date(m.created_at), j = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      if (j !== jour) { jour = j; h += '<div class="h6-day">' + esc(j) + '</div>'; }
+      var moi = ME && m.user_id === ME.id;
+      h += '<div class="h6-m' + (moi ? ' me' : '') + '">' + (moi ? '' : '<b>' + esc(m.username || '?') + '</b>') + esc(m.content) +
+ '<time>' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</time></div>';
+    });
+    box.innerHTML = h;
+    if (bas || proche) box.scrollTop = box.scrollHeight;
+  }
+  function recuMessage(m) {
+    if (!m || !CH.acces[m.channel]) return;
+    if (CH.open && m.channel === CH.cur) {
+      if (!CH.msgs.some(function (x) { return x.id === m.id; })) { CH.msgs.push(m); dessinerMessages(false); }
+      return;
+    }
+    if (ME && m.user_id === ME.id) return;
+    CH.unread[m.channel] = (CH.unread[m.channel] || 0) + 1;
+    majBadge(); dessinerSalons();
+  }
+  function autoH() { var ta = el('h6Text'); ta.style.height = 'auto'; ta.style.height = Math.min(120, Math.max(42, ta.scrollHeight)) + 'px'; }
+  function envoyer(e) {
+    if (e) e.preventDefault();
+    var ta = el('h6Text'), txt = ta.value.trim();
+    if (!txt) return;
+    if (!sb || !ME) return toast('📴 Connexion internet nécessaire pour envoyer un message');
+    ta.disabled = true;
+    sb.from('messages').insert({ channel: CH.cur, content: txt, user_id: ME.id, username: ME.username })
+      .select('id,channel,user_id,username,content,created_at').single().then(function (r) {
+ if (r.error) throw r.error;
+        ta.value = ''; autoH();
+ if (r.data && r.data.channel === CH.cur && !CH.msgs.some(function (x) { return x.id === r.data.id; })) { CH.msgs.push(r.data); dessinerMessages(true); }
+      }).catch(function (err) { toast('⚠️ Message non envoyé : ' + errTxt(err)); })
+      .then(function () { ta.disabled = false; ta.focus(); });
+  }
+  function ouvrirChat() {
+    CH.open = true; el('h6Chat').hidden = false;
+    chargerSalons().then(chargerMessages).catch(function (e) {
+      el('h6Msgs').innerHTML = '<div class="h6-empty">⚠️ ' + esc(errTxt(e)) + '</div>';
+    });
+    if (window.innerWidth > 600) setTimeout(function () { el('h6Text').focus(); }, 60);
+  }
+  function fermerChat() { CH.open = false; el('h6Chat').hidden = true; }
+
+  /* =================== BRANCHEMENTS =================== */
+  function lier() {
+    var me = el('h6Me'), brand = document.querySelector('aside .brand');
+    if (brand && brand.parentNode) brand.parentNode.insertBefore(me, brand.nextSibling);
+    me.onclick = ouvrirCompte;
+
+    Array.prototype.forEach.call(document.querySelectorAll('.h6-ltabs button'), function (b) {
+      b.onclick = function () { modeLogin(b.getAttribute('data-m')); };
+    });
+    el('h6LForm').onsubmit = soumettre;
+    el('h6LForgot').onclick = function () {
+      alert('Mot de passe oublié ?\n\nDemandez à l\'administrateur du club : il peut vous attribuer un nouveau mot de passe provisoire, à changer ensuite dans « Mon compte ».');
+    };
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-h6="close"]'), function (b) {
+      b.onclick = function () { var d = b.closest('dialog'); if (d) d.close(); };
+    });
+    el('h6PGo').onclick = changerMdp;
+    el('h6AccAdm').onclick = ouvrirAdmin;
+    el('h6AccOut').onclick = deconnecter;
+
+    el('h6Pub').onclick = function () { publier(true); };
+    el('h6Get').onclick = recupererForce;
+    el('h6Auto').onchange = function () {
+      put('gfp6_autopub', this.checked ? '1' : '0');
+      if (this.checked && get('gfp6_pending')) publier(true);
+      majEtat();
+    };
+    el('h6AdmQ').oninput = function () { ADM.filtre = this.value.trim(); dessinerAdmin(); };
+    el('h6AdmList').onchange = changeAdmin;
+
+    el('h6ChatBtn').onclick = function () { if (CH.open) fermerChat(); else ouvrirChat(); };
+    el('h6ChatX').onclick = fermerChat;
+    el('h6Tabs').onclick = function (e) {
+      var b = e.target.closest('[data-ch]'); if (!b) return;
+      CH.cur = b.getAttribute('data-ch'); CH.msgs = [];
+      chargerMessages().catch(function (err) { el('h6Msgs').innerHTML = '<div class="h6-empty">⚠️ ' + esc(errTxt(err)) + '</div>'; });
+    };
+    el('h6Form').onsubmit = envoyer;
+    el('h6Text').oninput = autoH;
+    el('h6Text').onkeydown = function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); envoyer(); }
+    };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && CH.open && !document.querySelector('dialog[open]')) fermerChat(); });
+
+    window.addEventListener('online', function () {
+      enLigne(true);
+      if (ROLE === 'admin' && get('gfp6_pending') && autoPub()) publier(false);
+      if (ROLE === 'membre') recuperer();
+    });
+    window.addEventListener('offline', function () { enLigne(false); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && ROLE === 'membre' && sb) recuperer();
+    });
+    setInterval(function () {
+      if (ROLE === 'admin' && get('gfp6_pending') && autoPub() && navigator.onLine && sb) publier(false);
+    }, 30000);
+  }
+
+  /* =================== DÉMARRAGE =================== */
+  function demarrer() {
+    lier();
+    installerGardes();
+    var cache = null;
+    try { cache = JSON.parse(get('gfp6_profile')); } catch (e) {}
+    if (cache && cache.id && get('gfp6-auth')) appliquerRole(cache); else montrerLogin();
+
+    if (/VOTRE-PROJET|VOTRE_CLE/.test(SUPABASE_URL + SUPABASE_KEY)) {
+      montrerLogin();
+      msgLogin('⚙️ Renseignez SUPABASE_URL et SUPABASE_KEY en haut du module 6.', 'err');
+      return;
+    }
+    chargerLib().then(function () {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, storageKey: 'gfp6-auth' }
+      });
+      sb.auth.onAuthStateChange(function (ev) {
+        if (ev === 'SIGNED_OUT' && !SORTIE && ROLE) { del('gfp6_profile'); location.reload(); }
+      });
+      return sb.auth.getSession();
+    }).then(function (r) {
+      if (r && r.error) throw r.error;
+      var s = r && r.data && r.data.session;
+      if (!s) {
+ if (ROLE) { del('gfp6_profile'); location.reload(); return; }
+        montrerLogin(); return;
+      }
+      return connecte(s.user);
+    }).catch(function (e) {
+      enLigne(false);
+      console.warn('[HBC6] démarrage', e);
+      if (ROLE) { toast('📴 Mode hors ligne : affichage de la dernière version reçue'); return; }
+      montrerLogin(); msgLogin(errTxt(e), 'err');
+    });
+  }
+
+  window.hbc6 = {
+    publier: function () { return publier(true); },
+    role: function () { return ROLE; },
+    utilisateur: function () { return ME; }
+  };
+  demarrer();
+})();
+</script>
+<!-- ================= FIN MODULE 6 ================= -->
 </body>
 </html>
