@@ -53,3 +53,13 @@ self.addEventListener('fetch', e => {
     )
   );
 });
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var salon = (event.notification.data && event.notification.data.salon) || 'general';
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if ('focus' in list[i]) { list[i].postMessage({ type: 'hbc6-salon', salon: salon }); return list[i].focus(); }
+    }
+    return clients.openWindow('./?salon=' + encodeURIComponent(salon));
+  }));
+});
