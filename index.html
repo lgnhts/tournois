@@ -2966,6 +2966,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 #h6Chat{position:fixed;right:18px;bottom:88px;z-index:9991;width:min(400px,calc(100vw - 36px));height:min(560px,calc(100vh - 110px));background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
 .h6-chead{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(90deg,var(--ink),var(--ink2));color:#fff;border-bottom:3px solid var(--red);flex:none}
 .h6-chead button{margin-left:auto;background:#ffffff1f;border:0;color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+#h6ChatX{margin-left:6px}
+#h6Bell.on{background:#ffffff40}
 .h6-ctabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafafb;flex:none}
 .h6-ctabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;color:#333}
 .h6-ctabs button.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -2993,6 +2995,27 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 .h6-note{font-size:.82rem;color:var(--mut)}
 .h6-del{color:var(--red2);border-color:#fca5a5}
 .h6-del:hover{background:#fee2e2}
+.h6-m.wide{max-width:92%;width:92%;white-space:normal}
+.h6-img{display:block;max-width:100%;max-height:300px;min-height:60px;border-radius:8px;margin:4px 0;cursor:zoom-in;background:#e5e5ea;object-fit:cover}
+.h6-cform .h6-plus{flex:none;height:42px;width:42px;padding:0;font-size:1.15rem}
+#h6Lb{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:10px}
+#h6Lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.h6-ptype{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--red2)}
+.h6-pq{font-weight:800;margin:2px 0 4px}
+.h6-pinfo{font-size:.82rem;color:#444}
+.h6-popt{position:relative;display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:.88rem;text-align:left;cursor:pointer;overflow:hidden;color:inherit}
+.h6-popt.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.h6-popt:disabled{cursor:default;opacity:.85}
+.h6-pbar{position:absolute;left:0;top:0;bottom:0;background:#fee2e2;transition:width .3s}
+.h6-plab,.h6-pn{position:relative}
+.h6-pn{margin-left:auto;font-weight:800}
+.h6-pnoms{font-size:.74rem;color:var(--mut);padding:2px 4px 0}
+.h6-pfoot{font-size:.75rem;color:var(--mut);margin-top:6px}
+.h6-pfoot .h6-link{font-size:.75rem;margin:0;padding:0}
+.h6-ptabs{display:flex;background:#f1f1f4;border-radius:12px;padding:4px;margin:12px 0}
+.h6-ptabs button{flex:1;border:0;background:none;padding:9px 6px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;color:#555}
+.h6-ptabs button.on{background:#fff;color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#h6Poll{width:min(520px,96vw)}
 @media(max-width:600px){
  #h6Chat{inset:0;width:auto;height:auto;border-radius:0}
  #h6ChatBtn{right:12px;bottom:12px;width:52px;height:52px}
@@ -3000,7 +3023,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  .h6-tab tr{display:block;border-bottom:2px solid var(--line);padding:6px 0}
  .h6-tab td{display:block;border:0;padding:4px 2px}
 }
-@media print{#h6Login,#h6Chat,#h6ChatBtn,#h6Me,#h6Acc,#h6Adm{display:none!important}}
+@media print{#h6Login,#h6Chat,#h6ChatBtn,#h6Me,#h6Acc,#h6Adm,#h6Poll,#h6Lb{display:none!important}}
 </style>
 
 <!-- ===== Écran de connexion ===== -->
@@ -3011,7 +3034,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <div class="h6-note">Tournois et discussions du club</div>
     <div class="h6-ltabs"><button type="button" data-m="in" class="on">Connexion</button><button type="button" data-m="up">Créer un compte</button></div>
     <form id="h6LForm" autocomplete="on">
-      <label>Pseudo<input id="h6LUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="ex. : julien.d"></label>
+      <label><span id="h6LUserLab">Prénom et nom (ou pseudo)</span><input id="h6LUser" autocomplete="username" spellcheck="false" maxlength="40" placeholder="ex. : Julien Dupont"></label>
       <label>Mot de passe<input id="h6LPass" type="password" autocomplete="current-password" placeholder="6 caractères minimum"></label>
       <label id="h6LConfW" hidden>Confirmer le mot de passe<input id="h6LConf" type="password" autocomplete="new-password"></label>
       <button class="btn primary big" type="submit" id="h6LGo">Se connecter</button>
@@ -3027,14 +3050,34 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <!-- ===== Discussions ===== -->
 <button type="button" id="h6ChatBtn" class="h6-zone" title="Discussions" hidden>💬<span id="h6Badge" hidden></span></button>
 <div id="h6Chat" class="h6-zone" hidden>
-  <div class="h6-chead"><b>💬 Discussions</b><button type="button" id="h6ChatX" title="Fermer">✕</button></div>
+  <div class="h6-chead"><b>💬 Discussions</b><button type="button" id="h6Bell" title="Activer les notifications">🔕</button><button type="button" id="h6ChatX" title="Fermer">✕</button></div>
   <div id="h6Tabs" class="h6-ctabs"></div>
   <div id="h6Msgs" class="h6-msgs"></div>
   <form id="h6Form" class="h6-cform">
+    <button class="btn h6-plus" type="button" id="h6PhotoBtn" title="Envoyer une photo">📷</button>
+    <button class="btn h6-plus" type="button" id="h6PollBtn" title="Créer un sondage">📊</button>
+    <input type="file" id="h6File" accept="image/*" multiple hidden>
     <textarea id="h6Text" rows="1" maxlength="2000" placeholder="Votre message… (Entrée pour envoyer)"></textarea>
     <button class="btn primary" type="submit" title="Envoyer">➤</button>
   </form>
 </div>
+
+<!-- ===== Photo en grand ===== -->
+<div id="h6Lb" class="h6-zone" hidden><img id="h6LbImg" alt="Photo"></div>
+
+<!-- ===== Nouveau sondage ===== -->
+<dialog id="h6Poll" class="h6-zone"><div class="dlg">
+  <div class="row between"><h3 style="margin:0">📊 Nouveau sondage</h3><button class="btn sm" type="button" data-h6="close">✕</button></div>
+  <div class="h6-ptabs" id="h6PType"><button type="button" data-k="match" class="on">🏆 Match</button><button type="button" data-k="entrainement">🏃 Entraînement</button><button type="button" data-k="sondage">📊 Perso</button></div>
+  <label><span id="h6PQLab">Titre</span><input id="h6PQ" maxlength="200"></label>
+  <div id="h6PEv" class="g2"><label>Date et heure<input id="h6PDate" type="datetime-local"></label><label>Lieu (facultatif)<input id="h6PLieu" maxlength="120" placeholder="ex. : Salle Coubertin"></label></div>
+  <div id="h6PPerso" hidden>
+    <label>Réponses possibles (une par ligne)<textarea id="h6POpts" rows="5" placeholder="Rouge&#10;Noir&#10;Blanc"></textarea></label>
+    <label class="chk"><input type="checkbox" id="h6PMulti"> Autoriser plusieurs réponses</label>
+  </div>
+  <p class="h6-note" id="h6PInfo"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn primary" type="button" id="h6PGo2">📤 Publier dans le salon</button></div>
+</div></dialog>
 
 <!-- ===== Mon compte ===== -->
 <dialog id="h6Acc" class="h6-zone"><div class="dlg">
@@ -3044,6 +3087,9 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     <div class="g2"><label>Nouveau mot de passe<input id="h6P1" type="password" autocomplete="new-password"></label>
     <label>Confirmer<input id="h6P2" type="password" autocomplete="new-password"></label></div>
     <button class="btn" type="button" id="h6PGo">💾 Modifier le mot de passe</button></div>
+  <div class="card"><h3>🔔 Notifications</h3>
+    <p class="h6-note" id="h6NInfo"></p>
+    <button class="btn" type="button" id="h6NBtn">🔔 Activer les notifications</button></div>
   <div class="row wrap" style="justify-content:flex-end">
     <button class="btn primary" type="button" id="h6AccAdm" hidden>🛡️ Administration</button>
     <button class="btn" type="button" id="h6AccOut">🚪 Se déconnecter</button>
@@ -3142,13 +3188,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     Array.prototype.forEach.call(document.querySelectorAll('.h6-ltabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
     el('h6LConfW').hidden = m !== 'up';
     el('h6LGo').textContent = m === 'up' ? 'Créer mon compte' : 'Se connecter';
+    el('h6LUserLab').textContent = m === 'up' ? 'Prénom et nom' : 'Prénom et nom (ou pseudo)';
     el('h6LPass').setAttribute('autocomplete', m === 'up' ? 'new-password' : 'current-password');
     msgLogin('');
   }
   function soumettre(e) {
     e.preventDefault();
-    var pseudo = el('h6LUser').value.trim(), mdp = el('h6LPass').value, mail = adresse(pseudo);
-    if (pseudo.length < 3 || !mail) return msgLogin('Pseudo : 3 caractères minimum (lettres, chiffres, point, tiret).', 'err');
+    var pseudo = el('h6LUser').value.trim().replace(/\s+/g, ' '), mdp = el('h6LPass').value, mail = adresse(pseudo);
+    if (pseudo.length < 3 || !mail) return msgLogin('Nom : 3 caractères minimum.', 'err');
+    if (MODE === 'up' && !/^\S{2,}( \S+)+$/.test(pseudo)) return msgLogin('Indiquez votre prénom ET votre nom (ex. : Julien Dupont) : ils apparaissent dans les messages et les notifications.', 'err');
     if (mdp.length < 6) return msgLogin('Mot de passe : 6 caractères minimum.', 'err');
     if (MODE === 'up' && mdp !== el('h6LConf').value) return msgLogin('Les deux mots de passe sont différents.', 'err');
     if (!sb) return msgLogin('Supabase n\'est pas chargé : vérifiez la connexion internet puis rechargez la page.', 'err');
@@ -3185,8 +3233,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       }
       put('gfp6_profile', JSON.stringify(p));
       appliquerRole(p); cacherLogin(); enLigne(true);
-      ecouter();
-      chargerSalons().catch(function () {});
+      ecouter(); initDernier();
+      chargerSalons().then(function () {
+        majCloche();
+        if (SALON_URL) { var s = SALON_URL; SALON_URL = null; if (CH.acces[s]) ouvrirSalon(s); }
+      }).catch(function () {});
       return ROLE === 'admin' ? syncAdmin() : recuperer();
     });
   }
@@ -3397,7 +3448,8 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   var recT = null;
   function ecouter() {
     if (ECOUTE || !sb) return;
-    ECOUTE = sb.channel('hbc6')
+    var g = ++GEN;
+    ECOUTE = sb.channel('hbc6-' + g)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'app_data' }, function (p) {
  if (ROLE !== 'membre') return;
         var k = (p.new && p.new.key) || (p.old && p.old.key);
@@ -3405,7 +3457,123 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
  clearTimeout(recT); recT = setTimeout(recuperer, 800);
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, function (p) { recuMessage(p.new); })
-      .subscribe(function (st) { if (st === 'SUBSCRIBED') enLigne(true); });
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'poll_votes' }, function (p) {
+ var id = (p.new && p.new.poll_id) || (p.old && p.old.poll_id); if (id) planSondage(id);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'polls' }, function (p) {
+ var id = (p.new && p.new.id) || (p.old && p.old.id); if (id) planSondage(id);
+      })
+      .subscribe(function (st) {
+        if (g !== GEN) return;
+ if (st === 'SUBSCRIBED') { enLigne(true); if (RECO) { RECO = false; rattraper(); } }
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') relancer();
+      });
+  }
+
+  /* Reconnexion automatique du temps réel + rattrapage des messages manqués */
+  var GEN = 0, RELANCE = null, RECO = false, VUS = {}, DERNIER = null;
+  function relancer() {
+    RECO = true;
+    if (RELANCE) return;
+    RELANCE = setTimeout(function () {
+      RELANCE = null;
+      var old = ECOUTE; ECOUTE = null; GEN++;
+      if (old) { try { sb.removeChannel(old); } catch (e) {} }
+      ecouter();
+    }, 5000);
+  }
+  function vu(m) {
+    if (!m) return;
+    if (m.id) VUS[m.id] = 1;
+    if (m.created_at && (!DERNIER || m.created_at > DERNIER)) DERNIER = m.created_at;
+  }
+  function initDernier() {
+    if (!sb) return;
+    sb.from('messages').select('created_at').order('created_at', { ascending: false }).limit(1).then(function (r) {
+      var d = !r.error && r.data && r.data[0] ? r.data[0].created_at : null;
+      if (d && (!DERNIER || d > DERNIER)) DERNIER = d;
+      if (!DERNIER) DERNIER = '1970-01-01T00:00:00+00:00';
+    });
+  }
+  function rattraper() {
+    if (!sb || !ME || !DERNIER) return;
+    sb.from('messages').select('id,channel,user_id,username,content,created_at').gt('created_at', DERNIER)
+      .order('created_at', { ascending: true }).limit(100).then(function (r) {
+        if (r.error) return;
+ (r.data || []).forEach(recuMessage);
+      });
+  }
+
+  /* =================== NOTIFICATIONS =================== */
+  var NKEY = 'gfp6_notif', ICONE = '', SALON_URL = null;
+  try { ICONE = new URL('apple-touch-icon.png', location.href).href; } catch (e) {}
+  try { SALON_URL = new URLSearchParams(location.search).get('salon'); } catch (e) {}
+  function notifDispo() { return 'Notification' in window; }
+  function notifOn() { return notifDispo() && get(NKEY) === '1' && Notification.permission === 'granted'; }
+  function estIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function nomSalon(id) { var c = CH.list.filter(function (x) { return x.id === id; })[0]; return c ? c.name : id; }
+  function apercu(m) {
+    var c = String(m.content || '');
+    if (c.indexOf('[[img]]') === 0) { var n = c.indexOf('\n'); return '📷 Photo' + (n > 0 ? ' : ' + c.slice(n + 1) : ''); }
+    if (c.indexOf('[[poll]]') === 0) return '📊 Nouveau sondage : ouvrez la discussion pour répondre';
+    return c;
+  }
+  function ouvrirSalon(ch) {
+    try { window.focus(); } catch (e) {}
+    if (ch && CH.acces[ch]) { CH.cur = ch; CH.msgs = []; }
+    if (CH.open) chargerMessages().catch(function () {}); else ouvrirChat();
+  }
+  function afficherNotif(titre, opts, salon) {
+    try {
+      var n = new Notification(titre, opts);
+      n.onclick = function () { n.close(); if (salon) ouvrirSalon(salon); };
+      if (!salon) setTimeout(function () { n.close(); }, 4000);
+    } catch (e) {
+      if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (reg) {
+ if (reg) return reg.showNotification(titre, opts);
+      }).catch(function (err) { console.warn('[HBC6] notification', err); });
+    }
+  }
+  function notifier(m) {
+    var actif = document.visibilityState === 'visible' && document.hasFocus();
+    if (actif && CH.open && m.channel === CH.cur) return;
+    var qui = m.username || 'Un membre';
+    var corps = apercu(m); if (corps.length > 200) corps = corps.slice(0, 197) + '…';
+    if (actif) { toast('💬 ' + qui + ' : ' + (corps.length > 70 ? corps.slice(0, 67) + '…' : corps)); return; }
+    if (!notifOn()) return;
+    var titre = qui + ' · ' + (m.channel === 'general' ? '📣 ' : '# ') + nomSalon(m.channel);
+    afficherNotif(titre, { body: corps, icon: ICONE || undefined, tag: 'hbc6-' + m.channel, renotify: true, data: { salon: m.channel } }, m.channel);
+  }
+  function majCloche() {
+    var on = notifOn(), b = el('h6Bell');
+    if (b) { b.textContent = on ? '🔔' : '🔕'; b.title = on ? 'Notifications activées (cliquer pour désactiver)' : 'Activer les notifications'; b.classList.toggle('on', on); }
+    var i = el('h6NInfo'), k = el('h6NBtn'); if (!i || !k) return;
+    if (!notifDispo()) {
+      k.hidden = true;
+      i.textContent = estIOS() ? 'Sur iPhone / iPad : installez d\'abord l\'appli sur l\'écran d\'accueil (Partager → Sur l\'écran d\'accueil), puis ouvrez-la depuis son icône.' : 'Ce navigateur ne gère pas les notifications.';
+      return;
+    }
+    k.hidden = false;
+    if (Notification.permission === 'denied') {
+      i.textContent = '🚫 Notifications bloquées pour ce site : autorisez-les dans les réglages du navigateur (icône 🔒 à gauche de l\'adresse), puis rechargez.';
+      k.textContent = '🔔 Réessayer'; return;
+    }
+    i.textContent = on ? '✅ Une notification (nom + message) s\'affiche à chaque nouveau message quand l\'appli est en arrière-plan.' : 'Recevez une notification avec le nom de l\'expéditeur et son message.';
+    k.textContent = on ? '🔕 Désactiver les notifications' : '🔔 Activer les notifications';
+  }
+  function basculerNotifs() {
+    if (!notifDispo()) { majCloche(); return alert(el('h6NInfo').textContent); }
+    if (notifOn()) { put(NKEY, '0'); majCloche(); return toast('🔕 Notifications désactivées'); }
+    if (Notification.permission === 'denied') return alert('Les notifications sont bloquées pour ce site.\n\nAutorisez-les dans les réglages du navigateur (icône 🔒 à gauche de l\'adresse), puis rechargez la page.');
+    var fini = false;
+    function suite(p) {
+      if (fini) return; fini = true;
+      if (p === 'granted') {
+        put(NKEY, '1'); majCloche(); toast('🔔 Notifications activées');
+ afficherNotif('HBC Grand-Fort-Philippe', { body: '🔔 Les notifications sont activées.', icon: ICONE || undefined }, null);
+      } else { majCloche(); toast('Notifications non autorisées'); }
+    }
+    try { var pr = Notification.requestPermission(suite); if (pr && pr.then) pr.then(suite); } catch (e) { suite('denied'); }
   }
 
   /* =================== ÉTAT / BOUTON COMPTE =================== */
@@ -3432,6 +3600,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       '<br><span class="h6-note">' + (ONLINE ? '🟢 En ligne' : '🟠 Hors ligne : affichage de la dernière version reçue') + '</span>';
     el('h6AccAdm').hidden = ROLE !== 'admin';
     el('h6P1').value = ''; el('h6P2').value = '';
+    majCloche();
     el('h6Acc').showModal();
   }
   function changerMdp() {
@@ -3576,7 +3745,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       .order('created_at', { ascending: false }).limit(150).then(function (r) {
         if (ch !== CH.cur) return;
         if (r.error) throw r.error;
-        CH.msgs = (r.data || []).reverse();
+        CH.msgs = (r.data || []).reverse(); CH.msgs.forEach(vu);
  dessinerMessages(true);
       });
   }
@@ -3589,14 +3758,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       var d = new Date(m.created_at), j = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
       if (j !== jour) { jour = j; h += '<div class="h6-day">' + esc(j) + '</div>'; }
       var moi = ME && m.user_id === ME.id;
-      h += '<div class="h6-m' + (moi ? ' me' : '') + '">' + (moi ? '' : '<b>' + esc(m.username || '?') + '</b>') + esc(m.content) +
+      var large = String(m.content || '').indexOf('[[poll]]') === 0;
+      h += '<div class="h6-m' + (moi ? ' me' : '') + (large ? ' wide' : '') + '">' + (moi ? '' : '<b>' + esc(m.username || '?') + '</b>') + contenu(m) +
  '<time>' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</time></div>';
     });
     box.innerHTML = h;
     if (bas || proche) box.scrollTop = box.scrollHeight;
+    apresDessin(box, bas || proche);
   }
   function recuMessage(m) {
     if (!m || !CH.acces[m.channel]) return;
+    if (m.id && VUS[m.id]) return;
+    vu(m);
+    if (!(ME && m.user_id === ME.id)) notifier(m);
     if (CH.open && m.channel === CH.cur) {
       if (!CH.msgs.some(function (x) { return x.id === m.id; })) { CH.msgs.push(m); dessinerMessages(false); }
       return;
@@ -3626,8 +3800,256 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       el('h6Msgs').innerHTML = '<div class="h6-empty">⚠️ ' + esc(errTxt(e)) + '</div>';
     });
     if (window.innerWidth > 600) setTimeout(function () { el('h6Text').focus(); }, 60);
+    majCloche();
+    if (notifDispo() && Notification.permission === 'default' && !get('gfp6_nhint')) {
+      put('gfp6_nhint', '1');
+      setTimeout(function () { toast('🔔 Touchez 🔕 en haut de la discussion pour activer les notifications'); }, 800);
+    }
   }
   function fermerChat() { CH.open = false; el('h6Chat').hidden = true; }
+
+  /* =================== CONTENU DES MESSAGES =================== */
+  function contenu(m) {
+    var c = String(m.content || '');
+    if (c.indexOf('[[img]]') === 0) {
+      var r = c.slice(7), n = r.indexOf('\n'), path = (n < 0 ? r : r.slice(0, n)).trim(), leg = n < 0 ? '' : r.slice(n + 1);
+      var u = sb ? urlPhoto(path) : '';
+      return (u ? '<img class="h6-img" src="' + esc(u) + '" alt="Photo" loading="lazy">' : '<div class="h6-note">📷 Photo (connexion nécessaire)</div>') + (leg ? esc(leg) : '');
+    }
+    if (c.indexOf('[[poll]]') === 0) {
+      var id = c.slice(8).trim();
+      return '<div class="h6-poll" data-poll="' + esc(id) + '">' + sondageHTML(id) + '</div>';
+    }
+    return esc(c);
+  }
+  function apresDessin(box, bas) {
+    var manque = [];
+    Array.prototype.forEach.call(box.querySelectorAll('[data-poll]'), function (d) {
+      var id = d.getAttribute('data-poll');
+      if ((!POLLS[id] || POLLS[id].err) && manque.indexOf(id) < 0) manque.push(id);
+    });
+    if (manque.length) chargerSondages(manque);
+    if (bas) Array.prototype.forEach.call(box.querySelectorAll('img.h6-img'), function (i) {
+      if (!i.complete) i.addEventListener('load', function () { box.scrollTop = box.scrollHeight; }, { once: true });
+    });
+  }
+  function posterMessage(txt, ch) {
+    ch = ch || CH.cur;
+    return sb.from('messages').insert({ channel: ch, content: txt, user_id: ME.id, username: ME.username })
+      .select('id,channel,user_id,username,content,created_at').single().then(function (r) {
+ if (r.error) throw r.error;
+        if (r.data && r.data.channel === CH.cur && !CH.msgs.some(function (x) { return x.id === r.data.id; })) { CH.msgs.push(r.data); dessinerMessages(true); }
+        return r.data;
+      });
+  }
+
+  /* =================== PHOTOS =================== */
+  var BUCKET = 'chat', MAX_PHOTOS = 6;
+  function nouvelId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+  function urlPhoto(path) {
+    try { return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; } catch (e) { return ''; }
+  }
+  function compresser(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+ var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+ URL.revokeObjectURL(url);
+ c.toBlob(function (b) { if (b) res(b); else rej(new Error('Image illisible')); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('Format d\'image non pris en charge')); };
+      img.src = url;
+    });
+  }
+  function errPhoto(e) {
+    var m = String((e && (e.message || e.error)) || e);
+    if (/bucket not found/i.test(m)) return 'espace photos « chat » absent dans Supabase (exécutez le SQL)';
+    if (/exceeded|too large|payload/i.test(m)) return 'photo trop lourde';
+    return errTxt(e);
+  }
+  function envoyerPhotos(files) {
+    files = Array.prototype.filter.call(files || [], function (f) { return /^image[/]/.test(f.type) || /[.](jpe?g|png|webp|heic|heif|gif)$/i.test(f.name || ''); });
+    if (!files.length) return;
+    if (!sb || !ME) return toast('📴 Connexion internet nécessaire pour envoyer une photo');
+    if (!CH.acces[CH.cur]) return toast('Aucun salon sélectionné');
+    if (files.length > MAX_PHOTOS) { toast('📷 ' + MAX_PHOTOS + ' photos maximum à la fois'); files = files.slice(0, MAX_PHOTOS); }
+    var ta = el('h6Text'), leg = ta.value.trim(), btn = el('h6PhotoBtn'), ch = CH.cur, ok = 0, chaine = Promise.resolve();
+    btn.disabled = true;
+    files.forEach(function (f, i) {
+      chaine = chaine.then(function () {
+ toast('📷 Envoi de la photo ' + (i + 1) + '/' + files.length + '…');
+ return compresser(f).then(function (blob) {
+   var path = ch + '/' + nouvelId() + '.jpg';
+          return sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
+     if (r.error) throw r.error;
+     return posterMessage('[[img]]' + path + (i === 0 && leg ? '\n' + leg : ''), ch);
+   });
+ }).then(function () { ok++; if (i === 0 && leg) { ta.value = ''; autoH(); } });
+      }).catch(function (e) { toast('⚠️ Photo non envoyée : ' + errPhoto(e)); });
+    });
+    chaine.then(function () {
+      btn.disabled = false; el('h6File').value = '';
+      if (ok) toast('✅ ' + ok + (ok > 1 ? ' photos envoyées' : ' photo envoyée'));
+    });
+  }
+  function zoom(src) { el('h6LbImg').src = src; el('h6Lb').hidden = false; }
+  function dezoom() { el('h6Lb').hidden = true; el('h6LbImg').src = ''; }
+
+  /* =================== SONDAGES =================== */
+  var POLLS = {}, POLL_ATT = {}, POLL_T = {}, PK = 'match';
+  var PRESENCE = ['✅ Présent', '❌ Absent', '❓ Incertain'];
+  var TYPES = { match: '🏆 Présence match', entrainement: '🏃 Présence entraînement', sondage: '📊 Sondage' };
+  function chargerSondages(ids) {
+    ids = ids.filter(function (id) { return id && !POLL_ATT[id]; });
+    if (!ids.length || !sb) return;
+    ids.forEach(function (id) { POLL_ATT[id] = 1; });
+    Promise.all([
+      sb.from('polls').select('*').in('id', ids),
+      sb.from('poll_votes').select('poll_id,user_id,username,option').in('poll_id', ids)
+    ]).then(function (r) {
+      if (r[0].error) throw r[0].error;
+      if (r[1].error) throw r[1].error;
+      ids.forEach(function (id) { POLLS[id] = { p: null, v: [] }; });
+      (r[0].data || []).forEach(function (p) { if (POLLS[p.id]) POLLS[p.id].p = p; });
+      (r[1].data || []).forEach(function (v) { if (POLLS[v.poll_id]) POLLS[v.poll_id].v.push(v); });
+    }).catch(function (e) {
+      console.warn('[HBC6] sondages', e);
+      ids.forEach(function (id) { if (!POLLS[id] || POLLS[id].err) POLLS[id] = { p: null, v: [], err: errSondage(e) }; });
+    }).then(function () { ids.forEach(function (id) { delete POLL_ATT[id]; majSondageDOM(id); }); });
+  }
+  function planSondage(id) {
+    if (!POLLS[id]) return;
+    clearTimeout(POLL_T[id]);
+    POLL_T[id] = setTimeout(function () {
+      if (POLL_ATT[id]) return planSondage(id);
+      delete POLL_T[id]; chargerSondages([id]);
+    }, 400);
+  }
+  function majSondageDOM(id) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-poll]'), function (d) {
+      if (d.getAttribute('data-poll') === id) d.innerHTML = sondageHTML(id);
+    });
+  }
+  function sondageHTML(id) {
+    var S = POLLS[id];
+    if (!S) return '<div class="h6-note">📊 Chargement du sondage…</div>';
+    if (S.err) return '<div class="h6-note">⚠️ Sondage indisponible : ' + esc(S.err) + '</div>';
+    if (!S.p) return '<div class="h6-note">📊 Ce sondage a été supprimé.</div>';
+    var p = S.p, opts = p.options || [], tot = {}, noms = {}, mine = {}, votants = {};
+    S.v.forEach(function (v) {
+      tot[v.option] = (tot[v.option] || 0) + 1;
+      (noms[v.option] = noms[v.option] || []).push(v.username || '?');
+      votants[v.user_id] = 1;
+      if (ME && v.user_id === ME.id) mine[v.option] = 1;
+    });
+    var nb = Object.keys(votants).length, ferme = !!p.closed, gere = ME && (ROLE === 'admin' || p.created_by === ME.id);
+    var h = '<div class="h6-ptype">' + (TYPES[p.kind] || TYPES.sondage) + (ferme ? ' · 🔒 clôturé' : '') + '</div><div class="h6-pq">' + esc(p.question) + '</div>';
+    if (p.event_at) h += '<div class="h6-pinfo">📅 ' + esc(new Date(p.event_at).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + '</div>';
+    if (p.place) h += '<div class="h6-pinfo">📍 ' + esc(p.place) + '</div>';
+    opts.forEach(function (o, i) {
+      var n = tot[i] || 0, pc = nb ? Math.round(n * 100 / nb) : 0;
+      var coche = p.multi ? (mine[i] ? '☑️ ' : '⬜ ') : (mine[i] ? '🔘 ' : '⚪ ');
+      h += '<button type="button" class="h6-popt' + (mine[i] ? ' on' : '') + '" data-pv="' + esc(id) + '" data-o="' + i + '"' + (ferme ? ' disabled' : '') + '>' +
+ '<span class="h6-pbar" style="width:' + pc + '%"></span><span class="h6-plab">' + coche + esc(o) + '</span><span class="h6-pn">' + n + '</span></button>';
+      if (n) h += '<div class="h6-pnoms">' + esc(noms[i].join(', ')) + '</div>';
+    });
+    h += '<div class="h6-pfoot">' + nb + ' votant' + (nb > 1 ? 's' : '') + (p.multi ? ' · plusieurs réponses possibles' : '') +
+      (gere ? ' · <button type="button" class="h6-link" data-pc="' + esc(id) + '">' + (ferme ? 'Rouvrir' : 'Clôturer') + '</button> · <button type="button" class="h6-link" data-pd="' + esc(id) + '">Supprimer</button>' : '') + '</div>';
+    return h;
+  }
+  function errSondage(e) {
+    var m = String((e && e.message) || e);
+    if (/polls|poll_votes/i.test(m) && /does not exist|could not find|schema cache/i.test(m)) return 'tables des sondages absentes : exécutez le SQL dans Supabase';
+    return errTxt(e);
+  }
+  function voter(id, o) {
+    var S = POLLS[id]; if (!S || !S.p || !sb || !ME) return;
+    if (S.p.closed) return toast('🔒 Ce sondage est clôturé');
+    var a = S.v.some(function (v) { return v.user_id === ME.id && v.option === o; });
+    var multi = !!S.p.multi, q;
+    if (a) q = sb.from('poll_votes').delete().eq('poll_id', id).eq('user_id', ME.id).eq('option', o);
+    else q = (multi ? Promise.resolve({}) : sb.from('poll_votes').delete().eq('poll_id', id).eq('user_id', ME.id)).then(function (r) {
+      if (r && r.error) throw r.error;
+      return sb.from('poll_votes').insert({ poll_id: id, user_id: ME.id, username: ME.username, option: o });
+    });
+    S.v = S.v.filter(function (v) { return !(v.user_id === ME.id && (a ? v.option === o : !multi)); });
+    if (!a) S.v.push({ poll_id: id, user_id: ME.id, username: ME.username, option: o });
+    majSondageDOM(id);
+    Promise.resolve(q).then(function (r) { if (r && r.error && r.error.code !== '23505') throw r.error; })
+      .catch(function (e) { toast('⚠️ Vote non enregistré : ' + errSondage(e)); })
+      .then(function () { planSondage(id); });
+  }
+  function basculerSondage(id) {
+    var S = POLLS[id]; if (!S || !S.p || !sb) return;
+    var f = !S.p.closed;
+    if (f && !confirm('Clôturer ce sondage ? Plus personne ne pourra voter.')) return;
+    sb.from('polls').update({ closed: f }).eq('id', id).select('id').then(function (r) {
+      if (r.error) throw r.error;
+      if (!r.data || !r.data.length) throw new Error('permission denied');
+      S.p.closed = f; majSondageDOM(id); toast(f ? '🔒 Sondage clôturé' : '🔓 Sondage rouvert');
+    }).catch(function (e) { toast('⚠️ ' + errSondage(e)); });
+  }
+  function supprimerSondage(id) {
+    if (!sb || !confirm('Supprimer ce sondage et tous ses votes ?')) return;
+    sb.from('polls').delete().eq('id', id).select('id').then(function (r) {
+      if (r.error) throw r.error;
+      if (!r.data || !r.data.length) throw new Error('permission denied');
+      return sb.from('messages').delete().eq('content', '[[poll]]' + id);
+    }).then(function () {
+      CH.msgs = CH.msgs.filter(function (m) { return m.content !== '[[poll]]' + id; });
+      POLLS[id] = { p: null, v: [] };
+      dessinerMessages(false); toast('🗑️ Sondage supprimé');
+    }).catch(function (e) { toast('⚠️ ' + errSondage(e)); });
+  }
+  function typeSondage(k) {
+    PK = k;
+    Array.prototype.forEach.call(document.querySelectorAll('#h6PType button'), function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
+    el('h6PEv').hidden = k === 'sondage';
+    el('h6PPerso').hidden = k !== 'sondage';
+    el('h6PQLab').textContent = k === 'sondage' ? 'Question' : 'Titre';
+    el('h6PQ').placeholder = k === 'match' ? 'ex. : Match contre Gravelines (-15)' : k === 'entrainement' ? 'ex. : Entraînement du mercredi' : 'ex. : Quelle couleur pour les nouveaux maillots ?';
+  }
+  function ouvrirSondage() {
+    if (!sb || !ME) return toast('📴 Connexion internet nécessaire');
+    if (!CH.acces[CH.cur]) return toast('Aucun salon sélectionné');
+    var c = CH.list.filter(function (x) { return x.id === CH.cur; })[0];
+    el('h6PInfo').textContent = 'Publié dans le salon « ' + (c ? c.name : CH.cur) + ' ». Pour un match ou un entraînement, les réponses sont : Présent, Absent, Incertain.';
+    el('h6PQ').value = ''; el('h6PDate').value = ''; el('h6PLieu').value = ''; el('h6POpts').value = ''; el('h6PMulti').checked = false;
+    typeSondage('match');
+    el('h6Poll').showModal();
+  }
+  function creerSondage() {
+    var q = el('h6PQ').value.trim(), opts, multi = false, ev = null, lieu = null;
+    if (q.length < 3) return toast('Indiquez un titre ou une question');
+    if (PK === 'sondage') {
+      opts = el('h6POpts').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      opts = opts.filter(function (s, i) { return opts.indexOf(s) === i; }).slice(0, 12);
+      if (opts.length < 2) return toast('Indiquez au moins 2 réponses (une par ligne)');
+      multi = el('h6PMulti').checked;
+    } else {
+      opts = PRESENCE.slice();
+      var d = el('h6PDate').value;
+      if (!d) return toast('Indiquez la date et l\'heure');
+      ev = new Date(d).toISOString();
+      lieu = el('h6PLieu').value.trim() || null;
+    }
+    var b = el('h6PGo2'), ch = CH.cur; b.disabled = true;
+    sb.from('polls').insert({ channel: ch, kind: PK, question: q, options: opts, multi: multi, event_at: ev, place: lieu, created_by: ME.id })
+      .select('*').single().then(function (r) {
+        if (r.error) throw r.error;
+        POLLS[r.data.id] = { p: r.data, v: [] };
+ return posterMessage('[[poll]]' + r.data.id, ch);
+      }).then(function () { el('h6Poll').close(); toast('📊 Sondage publié'); })
+      .catch(function (e) { toast('⚠️ Sondage non créé : ' + errSondage(e)); })
+      .then(function () { b.disabled = false; });
+  }
 
   /* =================== BRANCHEMENTS =================== */
   function lier() {
@@ -3666,12 +4088,38 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 
     el('h6ChatBtn').onclick = function () { if (CH.open) fermerChat(); else ouvrirChat(); };
     el('h6ChatX').onclick = fermerChat;
+    el('h6Bell').onclick = basculerNotifs;
+    el('h6NBtn').onclick = basculerNotifs;
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'hbc6-salon') ouvrirSalon(e.data.salon);
+    });
+    setInterval(function () { if (ME && sb && navigator.onLine) rattraper(); }, 20000);
     el('h6Tabs').onclick = function (e) {
       var b = e.target.closest('[data-ch]'); if (!b) return;
       CH.cur = b.getAttribute('data-ch'); CH.msgs = [];
       chargerMessages().catch(function (err) { el('h6Msgs').innerHTML = '<div class="h6-empty">⚠️ ' + esc(errTxt(err)) + '</div>'; });
     };
     el('h6Form').onsubmit = envoyer;
+    el('h6PhotoBtn').onclick = function () { el('h6File').click(); };
+    el('h6File').onchange = function () { envoyerPhotos(this.files); };
+    el('h6Text').addEventListener('paste', function (e) {
+      var f = Array.prototype.filter.call((e.clipboardData && e.clipboardData.files) || [], function (x) { return /^image[/]/.test(x.type); });
+      if (f.length) { e.preventDefault(); envoyerPhotos(f); }
+    });
+    el('h6PollBtn').onclick = ouvrirSondage;
+    el('h6PType').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) typeSondage(b.getAttribute('data-k')); };
+    el('h6PGo2').onclick = creerSondage;
+    el('h6Msgs').onclick = function (e) {
+      var t = e.target, x;
+      if (t.classList && t.classList.contains('h6-img')) return zoom(t.src);
+      if ((x = t.closest('[data-pv]'))) return voter(x.getAttribute('data-pv'), parseInt(x.getAttribute('data-o'), 10));
+      if ((x = t.closest('[data-pc]'))) return basculerSondage(x.getAttribute('data-pc'));
+      if ((x = t.closest('[data-pd]'))) return supprimerSondage(x.getAttribute('data-pd'));
+    };
+    el('h6Lb').onclick = dezoom;
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !el('h6Lb').hidden) { e.stopPropagation(); e.preventDefault(); dezoom(); }
+    }, true);
     el('h6Text').oninput = autoH;
     el('h6Text').onkeydown = function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); envoyer(); }
@@ -3686,6 +4134,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     window.addEventListener('offline', function () { enLigne(false); });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && ROLE === 'membre' && sb) recuperer();
+      if (document.visibilityState === 'visible' && ME && sb) rattraper();
     });
     setInterval(function () {
       if (ROLE === 'admin' && get('gfp6_pending') && autoPub() && navigator.onLine && sb) publier(false);
