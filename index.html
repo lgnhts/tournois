@@ -3123,6 +3123,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   /* ================== À REMPLIR ================== */
   var SUPABASE_URL = 'https://nsobfhfvrnohrfackbdp.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_-9vkIkTrZKxOkZ-1i80PNw_4VTVtK2-';
+  var VAPID_PUBLIC = 'BJQVhgpnrk6jw5YzqBinQi_rihktwmg_R2LEEFTe0mK_auP-prk6aSY4tMRgKvwnfIF9dKtCPLloXmj5bXIY7Vs';
   /* =============================================== */
 
   var DOMAINE = 'hbc-gfp.app', KEY = 'hbc_tournoi_v5', DATA = 'tournois';
@@ -3236,6 +3237,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       ecouter(); initDernier();
       chargerSalons().then(function () {
         majCloche();
+        if (notifOn()) abonnerPush(true);
         if (SALON_URL) { var s = SALON_URL; SALON_URL = null; if (CH.acces[s]) ouvrirSalon(s); }
       }).catch(function () {});
       return ROLE === 'admin' ? syncAdmin() : recuperer();
@@ -3542,7 +3544,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (actif) { toast('💬 ' + qui + ' : ' + (corps.length > 70 ? corps.slice(0, 67) + '…' : corps)); return; }
     if (!notifOn()) return;
     var titre = qui + ' · ' + (m.channel === 'general' ? '📣 ' : '# ') + nomSalon(m.channel);
-    afficherNotif(titre, { body: corps, icon: ICONE || undefined, tag: 'hbc6-' + m.channel, renotify: true, data: { salon: m.channel } }, m.channel);
+    afficherNotif(titre, { body: corps, icon: ICONE || undefined, tag: 'hbc-' + m.channel, renotify: true, data: { salon: m.channel } }, m.channel);
   }
   function majCloche() {
     var on = notifOn(), b = el('h6Bell');
@@ -3563,17 +3565,89 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   }
   function basculerNotifs() {
     if (!notifDispo()) { majCloche(); return alert(el('h6NInfo').textContent); }
-    if (notifOn()) { put(NKEY, '0'); majCloche(); return toast('🔕 Notifications désactivées'); }
+    if (notifOn()) { put(NKEY, '0'); desabonnerPush(); majCloche(); return toast('🔕 Notifications désactivées'); }
     if (Notification.permission === 'denied') return alert('Les notifications sont bloquées pour ce site.\n\nAutorisez-les dans les réglages du navigateur (icône 🔒 à gauche de l\'adresse), puis rechargez la page.');
     var fini = false;
     function suite(p) {
       if (fini) return; fini = true;
       if (p === 'granted') {
         put(NKEY, '1'); majCloche(); toast('🔔 Notifications activées');
+ abonnerPush(false);
  afficherNotif('HBC Grand-Fort-Philippe', { body: '🔔 Les notifications sont activées.', icon: ICONE || undefined }, null);
       } else { majCloche(); toast('Notifications non autorisées'); }
     }
     try { var pr = Notification.requestPermission(suite); if (pr && pr.then) pr.then(suite); } catch (e) { suite('denied'); }
+  }
+
+  /* =================== NOTIFICATIONS PUSH (appli fermée) =================== */
+  function pushDispo() {
+    return 'serviceWorker' in navigator && 'PushManager' in window && !!VAPID_PUBLIC && !/VOTRE/.test(VAPID_PUBLIC);
+  }
+  function cleVapid(b64) {
+    b64 = String(b64 || '').trim();
+    var pad = '===='.slice((b64.length % 4) || 4);
+    var s;
+    try { s = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/')); }
+    catch (e) { throw new Error('VAPID_PUBLIC incorrecte (clé mal copiée)'); }
+    var a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  function errPush(e) {
+    var m = String((e && (e.message || e.name)) || e);
+    if (/VAPID/.test(m)) return m;
+    if (/timeout sw/.test(m)) return 'sw.js non actif : rechargez la page (Ctrl+Shift+R)';
+    if (/push_subscriptions/i.test(m) && /does not exist|schema cache|could not find/i.test(m)) return 'table push_subscriptions absente dans Supabase';
+    if (/applicationServerKey|InvalidAccessError/i.test(m)) return 'clé VAPID_PUBLIC refusée par le navigateur';
+    if (/permission|NotAllowed/i.test(m) && !/row-level/i.test(m)) return 'notifications non autorisées';
+    return errTxt(e);
+  }
+  function abonnerPush(silencieux) {
+    if (!pushDispo()) {
+      console.warn('[HBC6] push indisponible : service worker, PushManager ou VAPID_PUBLIC manquant');
+      return Promise.resolve(false);
+    }
+    if (!sb || !ME) return Promise.resolve(false);
+    var pret = new Promise(function (res, rej) {
+      navigator.serviceWorker.ready.then(res);
+      setTimeout(function () { rej(new Error('timeout sw')); }, 10000);
+    });
+    return pret.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) {
+        return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleVapid(VAPID_PUBLIC) });
+      });
+    }).then(function (s) {
+      var j = s.toJSON();
+      return sb.from('push_subscriptions').upsert({
+ user_id: ME.id,
+        endpoint: j.endpoint,
+ p256dh: j.keys ? j.keys.p256dh : null,
+ auth: j.keys ? j.keys.auth : null,
+        subscription: j,
+ user_agent: String(navigator.userAgent || '').slice(0, 250)
+      }, { onConflict: 'endpoint' });
+    }).then(function (r) {
+      if (r && r.error) throw r.error;
+      console.log('[HBC6] abonnement push enregistré');
+      if (!silencieux) toast('📲 Notifications activées, même appli fermée');
+      return true;
+    }).catch(function (e) {
+      console.warn('[HBC6] abonnement push', e);
+      if (!silencieux) toast('⚠️ Notifications appli fermée : ' + errPush(e));
+      return false;
+    });
+  }
+  function desabonnerPush() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve();
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
+    }).then(function (s) {
+      if (!s) return;
+      var ep = s.endpoint;
+      return s.unsubscribe().catch(function () {}).then(function () {
+ if (sb) return sb.from('push_subscriptions').delete().eq('endpoint', ep);
+      });
+    }).catch(function (e) { console.warn('[HBC6] désabonnement push', e); });
   }
 
   /* =================== ÉTAT / BOUTON COMPTE =================== */
